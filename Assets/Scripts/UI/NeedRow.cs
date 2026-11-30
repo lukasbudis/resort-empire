@@ -13,6 +13,7 @@ public class NeedRow : MonoBehaviour
     [SerializeField] private TMP_Text titleText;
     [SerializeField] private TMP_Text countText;
     [SerializeField] private TMP_Text statusText;
+    [SerializeField] private TMP_Text staffingText;
 
     // Image Type = Filled, Fill Method = Horizontal.
     [SerializeField] private Image progressFill;
@@ -64,7 +65,7 @@ public class NeedRow : MonoBehaviour
             Tapped?.Invoke(need);
     }
 
-    public void Bind(NeedRowData data, NeedVisual visual)
+    public void Bind(NeedRowData data, NeedVisual visual, bool? hasWorker = null)
     {
         need = data.Need;
         bound = true;
@@ -79,6 +80,9 @@ public class NeedRow : MonoBehaviour
 
         if (titleText != null)
             titleText.SetText(visual != null ? visual.title : data.Need.ToString());
+
+        if (staffingText != null)
+            staffingText.SetText(hasWorker switch { true => "STAFFED", false => "EMPTY", null => string.Empty });
 
         if (countText != null)
         {
