@@ -62,6 +62,31 @@ namespace ResortEmpire
             && TryGetAvailableService(buildingId, out var service)
             && service.TryIncreaseCapacity();
 
+        public BuildingUpgradeSuggestion GetUpgradeSuggestion()
+        {
+            if (CurrentState != GameState.AwaitingWave || simulation.CurrentWave == null)
+                return null;
+
+            var need = simulation.GetWaveSummary().NeedsImprovement;
+            if (!need.HasValue)
+                return null;
+
+            if (!simulation.TryGetBuildingService(need.Value, out var service))
+                return null;
+
+            var next = service.GetNextUpgradeLevel();
+            if (next == null)
+                return null;
+
+            foreach (var building in buildingNeeds)
+            {
+                if (building.Value == need.Value && availableBuildingIds.Contains(building.Key))
+                    return new BuildingUpgradeSuggestion(building.Key, service.Level,
+                        next.level, service.Capacity, next.capacity);
+            }
+            return null;
+        }
+
         public void StartNextWave()
         {
             if (CurrentState != GameState.AwaitingWave)

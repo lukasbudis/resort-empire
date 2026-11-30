@@ -57,13 +57,16 @@ namespace ResortEmpire
         private static LevelConfig FindLevel(LevelConfig[] levels, int level) =>
             levels == null ? null : Array.Find(levels, item => item != null && item.level == level);
 
+        internal LevelConfig GetNextUpgradeLevel()
+        {
+            var next = Level < 3 ? FindLevel(levels, Level + 1) : null;
+            return next != null && next.capacity > Capacity ? next : null;
+        }
+
         internal bool TryIncreaseCapacity()
         {
-            if (Level >= 3)
-                return false;
-
-            var next = FindLevel(levels, Level + 1);
-            if (next == null || next.capacity <= Capacity)
+            var next = GetNextUpgradeLevel();
+            if (next == null)
                 return false;
 
             Array.Resize(ref activeUnitIds, next.capacity);

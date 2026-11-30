@@ -77,6 +77,8 @@ namespace ResortEmpire
         // Zhrnutie vlny pre S4 a S5; platne po dobehu az do startu dalsej vlny.
         public WaveSummary GetWaveSummary() => RequireSimulation().GetWaveSummary();
 
+        public BuildingUpgradeSuggestion GetUpgradeSuggestion() => gameCycle?.GetUpgradeSuggestion();
+
         public NeedsPanelData GetNeedsPanelData()
         {
             if (simulation?.CurrentWave == null || CurrentState != GameState.WaveInProgress)
