@@ -362,6 +362,17 @@ public static class UtilConfig
             return -1;
         }
 
+        WaveRatingConfig[] ratings = data.wave_settings.wave_rating;
+        if (ratings.Length == 0)
+        {
+            return -1;
+        }
+
+        if (score < ratings[0].lower_bound)
+        {
+            return ratings[0].rating;
+        }
+
         foreach (var wave_rating in data.wave_settings.wave_rating)
         {
             if (wave_rating.lower_bound <= score && score < wave_rating.upper_bound)
@@ -374,19 +385,8 @@ public static class UtilConfig
 
     public static float getWaveMultiplier(int score)
     {
-        if ( data == null || score < 0 || score > 100)
-        {
-            return -1;
-        }
-
-        foreach (var wave_rating in data.wave_settings.wave_rating)
-        {
-            if (wave_rating.lower_bound <= score && score < wave_rating.upper_bound)
-            {
-                return wave_rating.coins_rating_mult;
-            }
-        }
-        return -1;
+        int rating = getWaveRating(score);
+        return getWaveMultiplierByRating(rating);
     }
 
     public static float getWaveMultiplierByRating(int rating)
