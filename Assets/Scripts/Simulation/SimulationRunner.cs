@@ -202,7 +202,7 @@ namespace ResortEmpire
                 rating,
                 servedUnits,
                 totalUnits,
-                RewardUtil.getRewardCoins(completedWaveId, satisfaction),
+                RewardUtil.getRewardCoinsByUnits(totalUnits, satisfaction),
                 simulation.GetWaveSummary());
 
             waveRewardClaimed = false;
