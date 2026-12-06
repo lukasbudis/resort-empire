@@ -66,6 +66,13 @@ public static class UtilConfig
         if (config.needStateConfig == null)
             throw new ArgumentException("Configuration requires needStateConfig.");
         config.needStateConfig.Validate();
+
+        if (config.buildings != null)
+        {
+            foreach (var building in config.buildings)
+                building?.Validate();
+        }
+
         return config;
     }
     public static FastModeConfig ParseFastConfig(string content)
@@ -201,6 +208,72 @@ public static class UtilConfig
             }
         } 
         return -1f;
+    }
+
+    public static int getBuildingUnlockCost(string buildingId)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId))
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null)
+        {
+            return -1;
+        }
+
+        return building.unlock_cost;
+    }
+
+    public static int getBuildingUnlockResortValue(string buildingId)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId))
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null)
+        {
+            return -1;
+        }
+
+        return building.unlock_resort_value;
+    }
+
+    public static int getBuildingUpgradeCost(string buildingId, int targetLevel)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId) || targetLevel < 2)
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null || building.levels == null)
+            return -1;
+
+        foreach (var lvl in building.levels)
+        {
+            if (lvl.level == targetLevel)
+                return lvl.upgrade_cost;
+        }
+        return -1;
+    }
+
+    public static int getBuildingUpgradeResortValue(string buildingId, int targetLevel)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId) || targetLevel < 2)
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null || building.levels == null)
+            return -1;
+
+        foreach (var lvl in building.levels)
+        {
+            if (lvl.level == targetLevel)
+                return lvl.resort_value_gain;
+        }
+        return -1;
     }
 
     public static int getWavesCount()

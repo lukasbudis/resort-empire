@@ -15,50 +15,60 @@
             "id": "Reception",
             "need": "rooms",
             "service_time": 12.0,
+            "unlock_cost": 0,
+            "unlock_resort_value": 0,
             "levels": [
-                { "level": 1, "capacity": 3 },
-                { "level": 2, "capacity": 5 },
-                { "level": 3, "capacity": 7 }
+                { "level": 1, "capacity": 3, "upgrade_cost": 0, "resort_value_gain": 0 },
+                { "level": 2, "capacity": 5, "upgrade_cost": 500, "resort_value_gain": 100 },
+                { "level": 3, "capacity": 7, "upgrade_cost": 1200, "resort_value_gain": 250 }
             ]
         },
         {
             "id": "Restaurant",
             "need": "food",
             "service_time": 12.0,
+            "unlock_cost": 0,
+            "unlock_resort_value": 0,
             "levels": [
-                { "level": 1, "capacity": 3 },
-                { "level": 2, "capacity": 5 },
-                { "level": 3, "capacity": 7 }
+                { "level": 1, "capacity": 3, "upgrade_cost": 0, "resort_value_gain": 0 },
+                { "level": 2, "capacity": 5, "upgrade_cost": 500, "resort_value_gain": 100 },
+                { "level": 3, "capacity": 7, "upgrade_cost": 1200, "resort_value_gain": 250 }
             ]
         },
         {
             "id": "BeachBar",
             "need": "drinks",
             "service_time": 12.0,
+            "unlock_cost": 0,
+            "unlock_resort_value": 0,
             "levels": [
-                { "level": 1, "capacity": 3 },
-                { "level": 2, "capacity": 5 },
-                { "level": 3, "capacity": 7 }
+                { "level": 1, "capacity": 3, "upgrade_cost": 0, "resort_value_gain": 0 },
+                { "level": 2, "capacity": 5, "upgrade_cost": 500, "resort_value_gain": 100 },
+                { "level": 3, "capacity": 7, "upgrade_cost": 1200, "resort_value_gain": 250 }
             ]
         },
         {
             "id": "Pool",
             "need": "relax",
             "service_time": 12.0,
+            "unlock_cost": 1200,
+            "unlock_resort_value": 300,
             "levels": [
-                { "level": 1, "capacity": 3 },
-                { "level": 2, "capacity": 5 },
-                { "level": 3, "capacity": 7 }
+                { "level": 1, "capacity": 3, "upgrade_cost": 0, "resort_value_gain": 0 },
+                { "level": 2, "capacity": 5, "upgrade_cost": 500, "resort_value_gain": 100 },
+                { "level": 3, "capacity": 7, "upgrade_cost": 1200, "resort_value_gain": 250 }
             ]
         },
         {
             "id": "Bungalows",
             "need": "ocean_view",
             "service_time": 12.0,
+            "unlock_cost": 2500,
+            "unlock_resort_value": 600,
             "levels": [
-                { "level": 1, "capacity": 3 },
-                { "level": 2, "capacity": 5 },
-                { "level": 3, "capacity": 7 }
+                { "level": 1, "capacity": 3, "upgrade_cost": 0, "resort_value_gain": 0 },
+                { "level": 2, "capacity": 5, "upgrade_cost": 500, "resort_value_gain": 100 },
+                { "level": 3, "capacity": 7, "upgrade_cost": 1200, "resort_value_gain": 250 }
             ]
         }
     ],

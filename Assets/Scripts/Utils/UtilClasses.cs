@@ -65,6 +65,15 @@ public class LevelConfig
 {
     public int level;
     public int capacity;
+    public int upgrade_cost;
+    public int resort_value_gain;
+    public void Validate(string buildingId)
+    {
+        if (upgrade_cost < 0)
+            throw new ArgumentException($"Building '{buildingId}' level {level} upgrade_cost cannot be negative.");
+        if (resort_value_gain < 0)
+            throw new ArgumentException($"Building '{buildingId}' level {level} resort_value_gain cannot be negative.");
+    }
 }
 
 [Serializable]
@@ -73,7 +82,23 @@ public class BuildingsConfig
     public string id;
     public string need;
     public float service_time;
+    public int unlock_cost;
+    public int unlock_resort_value;
     public LevelConfig[] levels;
+
+    public void Validate()
+    {
+        if (unlock_cost < 0)
+            throw new ArgumentException($"Building '{id}' unlock_cost cannot be negative.");
+        if (unlock_resort_value < 0)
+            throw new ArgumentException($"Building '{id}' unlock_resort_value cannot be negative.");
+
+        if (levels != null)
+        {
+            foreach (var lvl in levels)
+                lvl?.Validate(id);
+        }
+    }
 }
 
 [Serializable]
