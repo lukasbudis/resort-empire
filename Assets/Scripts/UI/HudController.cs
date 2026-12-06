@@ -8,6 +8,7 @@ public class HudController : MonoBehaviour
 {
     public GameObject coinsText;
     public GameObject energyText;
+    public GameObject resortValueText;
     public GameObject fastModeButton;
     [SerializeField] private SimulationRunner runner;
     [SerializeField] private WorkerPlacement workerPlacement;
@@ -42,12 +43,15 @@ public class HudController : MonoBehaviour
     private void OnEnable()
     {
         ResourceValues.OnCoinsChanged += UpdateCoinsDisplay;
+        ResourceValues.OnResortValueChanged += UpdateResortValueDisplay;
         UpdateCoinsDisplay(ResourceValues.getCoins());
+        UpdateResortValueDisplay(ResourceValues.getResortValue());
     }
 
     private void OnDisable()
     {
         ResourceValues.OnCoinsChanged -= UpdateCoinsDisplay;
+        ResourceValues.OnResortValueChanged -= UpdateResortValueDisplay;
     }
 
     public void FastModeButtonOnClick()
@@ -87,5 +91,12 @@ public class HudController : MonoBehaviour
     private void UpdateCoinsDisplay(int newCoinsAmount)
     {
         coinsText.GetComponent<TMP_Text>().SetText(newCoinsAmount.ToString());
+    }
+    private void UpdateResortValueDisplay(int newResortValue)
+    {
+        if (resortValueText != null)
+        {
+            resortValueText.GetComponent<TMP_Text>().SetText(newResortValue.ToString());
+        }
     }
 }

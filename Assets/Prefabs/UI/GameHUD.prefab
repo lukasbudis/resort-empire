@@ -120,6 +120,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HudController
   coinsText: {fileID: 8950427466302637340}
   energyText: {fileID: 8894416090602128662}
+  resortValueText: {fileID: 6661282324941451688}
   fastModeButton: {fileID: 0}
   runner: {fileID: 0}
   workerPlacement: {fileID: 0}
