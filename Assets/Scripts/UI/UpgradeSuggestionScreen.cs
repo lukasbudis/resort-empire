@@ -6,8 +6,9 @@ using UnityEngine.UI;
 
 // S5 Upgrade Suggestion (FR-25). After the wave the screen flow (SCRUM-166) calls TryShow():
 // it returns false when there is nothing to suggest, so the flow goes on to S9 or S1.
-// Closed fires after Upgrade Now or Later. The decisions are in UpgradeSuggestionPresenter
-// and SimulationRunner.TryUpgradeBuilding.
+// Before the wave S5 also opens for a building tapped on S1 via TryShowFor() (SCRUM-167).
+// Closed fires after Upgrade Now or Later; OpenedFromMap tells the flow which case it was.
+// The decisions are in UpgradeSuggestionPresenter and SimulationRunner.TryUpgradeBuilding.
 public class UpgradeSuggestionScreen : MonoBehaviour
 {
     [SerializeField] private SimulationRunner runner;
@@ -35,6 +36,9 @@ public class UpgradeSuggestionScreen : MonoBehaviour
 
     public event Action Closed;
     public bool IsOpen => suggestion != null;
+
+    // True when S5 was opened from the building menu on S1, not after the wave.
+    public bool OpenedFromMap { get; private set; }
 
     private void Awake()
     {
@@ -76,7 +80,25 @@ public class UpgradeSuggestionScreen : MonoBehaviour
             return false;
         }
 
-        BuildingUpgradeSuggestion next = runner.GetUpgradeSuggestion();
+        OpenedFromMap = false;
+        return Show(runner.GetUpgradeSuggestion());
+    }
+
+    // SCRUM-167: S5 for the building tapped on S1 (FR-26). False when it cannot be upgraded now.
+    public bool TryShowFor(string buildingId)
+    {
+        if (runner == null)
+        {
+            Debug.LogError("S5 nemá priradený SimulationRunner.", this);
+            return false;
+        }
+
+        OpenedFromMap = true;
+        return Show(runner.GetBuildingUpgrade(buildingId));
+    }
+
+    private bool Show(BuildingUpgradeSuggestion next)
+    {
         if (next == null || !runner.TryGetUpgradePrice(next.BuildingId, out _, out _))
             return false;
 
