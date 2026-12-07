@@ -82,6 +82,13 @@ namespace ResortEmpire
             return found;
         }
 
+        // Same rules as TryIncreaseBuildingCapacity without changing anything, so a purchase
+        // can be checked before Coins are taken (SCRUM-165).
+        public bool CanIncreaseBuildingCapacity(string buildingId) =>
+            CurrentState == GameState.AwaitingWave
+            && TryGetAvailableService(buildingId, out var service)
+            && service.GetNextUpgradeLevel() != null;
+
         public bool TryIncreaseBuildingCapacity(string buildingId)
         {
             if (CurrentState != GameState.AwaitingWave
