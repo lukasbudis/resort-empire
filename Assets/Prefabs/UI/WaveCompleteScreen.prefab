@@ -2277,7 +2277,7 @@ GameObject:
   - component: {fileID: 9023033243465090889}
   - component: {fileID: 7402779615231652429}
   m_Layer: 5
-  m_Name: Star1 (4)
+  m_Name: Star5
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2700,7 +2700,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1818913276908518488, guid: 036bb16efccf9eb418d8ca6f8dc664d9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b0c34b225fb9eec4f93c92a3f5608a1a, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -2967,7 +2967,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1818913276908518488, guid: 036bb16efccf9eb418d8ca6f8dc664d9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b0c34b225fb9eec4f93c92a3f5608a1a, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -3735,7 +3735,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1818913276908518488, guid: 036bb16efccf9eb418d8ca6f8dc664d9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b0c34b225fb9eec4f93c92a3f5608a1a, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
@@ -4830,6 +4830,8 @@ MonoBehaviour:
   - {fileID: 7402779615231652429}
   inactiveColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
   activeColor: {r: 1, g: 0.75, b: 0.1, a: 1}
+  activeSprite: {fileID: 21300000, guid: b0c34b225fb9eec4f93c92a3f5608a1a, type: 3}
+  inactiveSprite: {fileID: 1818913276908518488, guid: 036bb16efccf9eb418d8ca6f8dc664d9, type: 3}
   perfectText: {fileID: 3374964529339319151}
 --- !u!1 &8808648462684992983
 GameObject:
@@ -4896,7 +4898,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1818913276908518488, guid: 036bb16efccf9eb418d8ca6f8dc664d9, type: 3}
+  m_Sprite: {fileID: 21300000, guid: b0c34b225fb9eec4f93c92a3f5608a1a, type: 3}
   m_Type: 0
   m_PreserveAspect: 1
   m_FillCenter: 1
