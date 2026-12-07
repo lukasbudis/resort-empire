@@ -28,7 +28,7 @@ public class UpgradeSuggestionScreen : MonoBehaviour
     [SerializeField] private Button upgradeNowButton;
     [SerializeField] private Button laterButton;
 
-    [Tooltip("Building name and image, the same as on S3.")]
+    [Tooltip("Building name and need icon as on S2 and S3; Pool and Bungalows use the Relax and Ocean View icons of S2.")]
     [SerializeField] private BuildingVisual[] visuals;
 
     private BuildingUpgradeSuggestion suggestion;
@@ -54,6 +54,12 @@ public class UpgradeSuggestionScreen : MonoBehaviour
             laterButton.onClick.AddListener(Close);
 
         ResourceValues.OnCoinsChanged += OnCoinsChanged;
+
+        if (runner != null)
+        {
+            runner.GameStateChanged += OnGameStateChanged;
+            runner.BuildingCapacityChanged += OnBuildingCapacityChanged;
+        }
     }
 
     private void OnDisable()
@@ -65,6 +71,12 @@ public class UpgradeSuggestionScreen : MonoBehaviour
             laterButton.onClick.RemoveListener(Close);
 
         ResourceValues.OnCoinsChanged -= OnCoinsChanged;
+
+        if (runner != null)
+        {
+            runner.GameStateChanged -= OnGameStateChanged;
+            runner.BuildingCapacityChanged -= OnBuildingCapacityChanged;
+        }
     }
 
     // Shows S5 for the building from Needs improvement (FR-25). False when S5 is skipped.
@@ -120,17 +132,39 @@ public class UpgradeSuggestionScreen : MonoBehaviour
             Render();
     }
 
+    // An upgrade pays first and adds seats after it, so S5 renders again once the seats change.
+    private void OnBuildingCapacityChanged(string buildingId, int capacity)
+    {
+        if (IsOpen)
+            Render();
+    }
+
+    // Upgrades are possible only in AWAITING_WAVE; a starting wave or the end of the game closes S5, as S3.
+    private void OnGameStateChanged(GameState state)
+    {
+        if (IsOpen && state != GameState.AwaitingWave)
+            Close();
+    }
+
     private void Render()
     {
-        if (!runner.TryGetUpgradePrice(suggestion.BuildingId, out int cost, out int resortValueGain))
+        if (!IsOpen)
+            return;
+
+        // The suggestion is read again, so seats and price always belong to the same level.
+        BuildingUpgradeSuggestion latest = runner.GetUpgradeSuggestion();
+        if (latest == null || latest.BuildingId != suggestion.BuildingId
+            || !runner.TryGetUpgradePrice(latest.BuildingId, out int cost, out int resortValueGain))
         {
             Close();
             return;
         }
 
+        suggestion = latest;
         runner.TryGetBuildingNeed(suggestion.BuildingId, out NeedType need);
         UpgradeSuggestionScreenData data = UpgradeSuggestionPresenter.Build(
-            suggestion, need, cost, resortValueGain, ResourceValues.getCoins());
+            suggestion, need, cost, resortValueGain, ResourceValues.getCoins(),
+            runner.CurrentState == GameState.AwaitingWave);
 
         BuildingVisual visual = FindVisual(data.BuildingId);
 
