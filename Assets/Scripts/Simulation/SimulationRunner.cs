@@ -61,6 +61,41 @@ namespace ResortEmpire
             }
             return false;
         }
+        public bool TryBuyArea(string buildingId)
+{
+            if (gameCycle == null ||
+                CurrentState != GameState.AwaitingWave ||
+                gameCycle.GetAreaState(buildingId) != AreaState.Unlocked)
+            {
+                return false;
+            }
+
+            int cost = global::UtilConfig.getBuildingUnlockCost(buildingId);
+            int resortValueGain =
+                global::UtilConfig.getBuildingUnlockResortValue(buildingId);
+
+            if (cost < 0 ||
+                resortValueGain < 0 ||
+                ResourceValues.getCoins() < cost ||
+                !gameCycle.CanAddPurchasedBuilding(buildingId))
+            {
+                return false;
+            }
+
+            if (!ResourceValues.TryPurchase(cost, resortValueGain))
+                return false;
+
+            if (!gameCycle.TryAddPurchasedBuilding(buildingId))
+            {
+                Debug.LogError(
+                    $"Predkontrola nákupu oblasti '{buildingId}' nebola konzistentná.",
+                    this);
+                return false;
+            }
+
+            BuildingPurchased?.Invoke(buildingId);
+            return true;
+        }
 
         public bool TryGetBuildingSeats(string buildingId, out int level, out int capacity)
         {
@@ -78,7 +113,7 @@ namespace ResortEmpire
             foreach (string buildingId in availableBuildingIds)
                 availableNeeds.Add(buildingId, buildingNeeds[buildingId]);
             simulation.InitializeWorkers(availableNeeds, config.workers,
-                config.workerConfig.unstaffedPerformanceMultiplier);
+                config.workerConfig.unstaffedPerformanceMultiplier, config.workerConfig.maxWorkers);
             simulation.WorkerMoved += (workerId, from, to) => WorkerMoved?.Invoke(workerId, from, to);
         }
         // Udaje pre hodnotenie su dostupne aj po dobehu, az do startu dalsej vlny.

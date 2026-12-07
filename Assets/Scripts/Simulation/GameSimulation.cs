@@ -40,6 +40,7 @@ namespace ResortEmpire
         public IReadOnlyDictionary<NeedType, int> BottleneckTicksThisWave => bottleneckTicksView;
 
         public event Action<NeedType, NeedState> NeedStateChanged;
+        
 
         // The threshold comes from config.json (needStateConfig.bottleneckThreshold).
         public GameSimulation(
@@ -61,8 +62,10 @@ namespace ResortEmpire
         public void InitializeWorkers(
             IReadOnlyDictionary<string, NeedType> buildingNeeds,
             IEnumerable<global::WorkerInitialState> initialWorkers,
-            float unstaffedPerformanceMultiplier)
+            float unstaffedPerformanceMultiplier,
+            int maxWorkers = int.MaxValue)
         {
+            
             if (workers != null || CurrentWave != null)
                 throw new InvalidOperationException("Workerov treba inicializovat raz pred prvou vlnou.");
             if (buildingNeeds == null) throw new ArgumentNullException(nameof(buildingNeeds));
@@ -73,7 +76,7 @@ namespace ResortEmpire
                     throw new ArgumentException("Budova nema registrovanu obsluhu.", nameof(buildingNeeds));
                 services.Add(pair.Key, service);
             }
-            var initialized = new WorkerAllocation(services, initialWorkers, unstaffedPerformanceMultiplier);
+            var initialized = new WorkerAllocation(services, initialWorkers, unstaffedPerformanceMultiplier, maxWorkers);
             foreach (var pair in buildingNeeds)
                 workerBuildingNeeds.Add(pair.Key, pair.Value);
             workers = initialized;
@@ -97,12 +100,24 @@ namespace ResortEmpire
 
         internal bool TryAddPurchasedBuilding(string buildingId, NeedType need)
         {
-            if (workers == null || !buildingServices.TryGetValue(need, out var service) ||
-                !workers.TryAddStaffedBuilding(buildingId, service))
+            if (!CanAddPurchasedBuilding(buildingId, need))
+                return false;
+
+            BuildingService service = buildingServices[need];
+
+            if (!workers.TryAddStaffedBuilding(buildingId, service))
                 return false;
 
             workerBuildingNeeds.Add(buildingId, need);
             return true;
+        }
+        internal bool CanAddPurchasedBuilding(string buildingId, NeedType need)
+{
+            return workers != null &&
+                !string.IsNullOrWhiteSpace(buildingId) &&
+                !workerBuildingNeeds.ContainsKey(buildingId) &&
+                buildingServices.TryGetValue(need, out var service) &&
+                workers.CanAddStaffedBuilding(buildingId, service);
         }
 
         private WorkerAllocation RequireWorkers() =>
