@@ -66,6 +66,13 @@ public static class UtilConfig
         if (config.needStateConfig == null)
             throw new ArgumentException("Configuration requires needStateConfig.");
         config.needStateConfig.Validate();
+
+        if (config.buildings != null)
+        {
+            foreach (var building in config.buildings)
+                building?.Validate();
+        }
+
         return config;
     }
     public static FastModeConfig ParseFastConfig(string content)
@@ -130,6 +137,40 @@ public static class UtilConfig
             }
         }
         return null;
+    }
+
+    public static int getBuildingUnlockWave(string buildingId)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId))
+        {
+            return -1;
+        }
+
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null || building.unlock_wave < 0)
+        {
+            return -1;
+        }
+
+        return building.unlock_wave;
+    }
+
+    public static System.Collections.Generic.Dictionary<string, int> getBuildingUnlockWaves()
+    {
+        var result = new System.Collections.Generic.Dictionary<string, int>();
+        if (data == null || data.buildings == null)
+        {
+            return result;
+        }
+
+        foreach (var building in data.buildings)
+        {
+            if (building != null && !string.IsNullOrEmpty(building.id))
+            {
+                result[building.id] = building.unlock_wave;
+            }
+        }
+        return result;
     }
 
     public static LevelConfig getBuildingLevelData(string buildingId, int level)
@@ -201,6 +242,72 @@ public static class UtilConfig
             }
         } 
         return -1f;
+    }
+
+    public static int getBuildingUnlockCost(string buildingId)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId))
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null)
+        {
+            return -1;
+        }
+
+        return building.unlock_cost;
+    }
+
+    public static int getBuildingUnlockResortValue(string buildingId)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId))
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null)
+        {
+            return -1;
+        }
+
+        return building.unlock_resort_value;
+    }
+
+    public static int getBuildingUpgradeCost(string buildingId, int targetLevel)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId) || targetLevel < 2)
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null || building.levels == null)
+            return -1;
+
+        foreach (var lvl in building.levels)
+        {
+            if (lvl.level == targetLevel)
+                return lvl.upgrade_cost;
+        }
+        return -1;
+    }
+
+    public static int getBuildingUpgradeResortValue(string buildingId, int targetLevel)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId) || targetLevel < 2)
+        {
+            return -1;
+        }
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null || building.levels == null)
+            return -1;
+
+        foreach (var lvl in building.levels)
+        {
+            if (lvl.level == targetLevel)
+                return lvl.resort_value_gain;
+        }
+        return -1;
     }
 
     public static int getWavesCount()
@@ -362,6 +469,17 @@ public static class UtilConfig
             return -1;
         }
 
+        WaveRatingConfig[] ratings = data.wave_settings.wave_rating;
+        if (ratings.Length == 0)
+        {
+            return -1;
+        }
+
+        if (score < ratings[0].lower_bound)
+        {
+            return ratings[0].rating;
+        }
+
         foreach (var wave_rating in data.wave_settings.wave_rating)
         {
             if (wave_rating.lower_bound <= score && score < wave_rating.upper_bound)
@@ -374,19 +492,8 @@ public static class UtilConfig
 
     public static float getWaveMultiplier(int score)
     {
-        if ( data == null || score < 0 || score > 100)
-        {
-            return -1;
-        }
-
-        foreach (var wave_rating in data.wave_settings.wave_rating)
-        {
-            if (wave_rating.lower_bound <= score && score < wave_rating.upper_bound)
-            {
-                return wave_rating.coins_rating_mult;
-            }
-        }
-        return -1;
+        int rating = getWaveRating(score);
+        return getWaveMultiplierByRating(rating);
     }
 
     public static float getWaveMultiplierByRating(int rating)

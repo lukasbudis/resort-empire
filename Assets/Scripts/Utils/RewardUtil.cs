@@ -1,31 +1,69 @@
-
+using System.Collections.Generic;
 using UnityEngine;
 
 public static class RewardUtil
 {
-
-    public static int getRewardCoins(int waveId, int satisfactionScore)
+    public static int getRewardCoinsByUnits(int waveUnits, int satisfactionScore)
     {
-
-        int guests = UtilConfig.getGuestsInWave(waveId);
-        if ( guests == -1 )
+        if (waveUnits < 0)
         {
             return 0;
         }
 
-        float multiplier = UtilConfig.getWaveMultiplier(satisfactionScore);
-        if ( multiplier == -1f )
+        int rating = UtilConfig.getWaveRating(satisfactionScore);
+        float multiplier = UtilConfig.getWaveMultiplierByRating(rating);
+        if (multiplier == -1f)
         {
             return 0;
         }
 
         int coinsPerUnit = UtilConfig.getCoinsPerUnit();
-        if ( coinsPerUnit == -1)
+        if (coinsPerUnit == -1)
         {
             return 0;
         }
 
-        return Mathf.RoundToInt(guests * coinsPerUnit * multiplier);
+        return Mathf.RoundToInt(waveUnits * coinsPerUnit * multiplier);
+    }
+
+    public static int getRewardCoins(int waveId, int satisfactionScore, IEnumerable<string> availableNeeds)
+    {
+        if (availableNeeds == null)
+        {
+            return 0;
+        }
+
+        WavesConfig wave = UtilConfig.getWaveById(waveId);
+        if (wave == null || wave.needs == null)
+        {
+            return 0;
+        }
+
+        int waveUnits = 0;
+        foreach (string need in availableNeeds)
+        {
+            waveUnits += UtilConfig.getNeedVolumeForWave(waveId, need);
+        }
+
+        return getRewardCoinsByUnits(waveUnits, satisfactionScore);
+    }
+
+    public static int getRewardCoins(int waveId, int satisfactionScore)
+    {
+        WavesConfig wave = UtilConfig.getWaveById(waveId);
+        if (wave == null || wave.needs == null)
+        {
+            return 0;
+        }
+
+        int allUnits = wave.needs.rooms + wave.needs.drinks + wave.needs.food + wave.needs.relax + wave.needs.ocean_view;
+        return getRewardCoinsByUnits(allUnits, satisfactionScore);
+    }
+
+    public static void rewardCoinsByUnits(int waveUnits, int satisfactionScore)
+    {
+        int coins = getRewardCoinsByUnits(waveUnits, satisfactionScore);
+        ResourceValues.addCoins(coins);
     }
 
     public static void rewardCoins(int waveId, int satisfactionScore)
@@ -33,5 +71,4 @@ public static class RewardUtil
         int coins = getRewardCoins(waveId, satisfactionScore);
         ResourceValues.addCoins(coins);
     }
-
 }

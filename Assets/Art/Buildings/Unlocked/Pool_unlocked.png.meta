@@ -1,0 +1,949 @@
+fileFormatVersion: 2
+guid: 013f1d74a868dbf42836b50839f6cd11
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -738541006927234473
+    second: Pool_unlocked_0
+  - first:
+      213: -7659205060119287243
+    second: Pool_unlocked_1
+  - first:
+      213: -4891561413294932119
+    second: Pool_unlocked_2
+  - first:
+      213: 4986091149082142302
+    second: Pool_unlocked_3
+  - first:
+      213: 6604610676577941608
+    second: Pool_unlocked_4
+  - first:
+      213: 5432829387109202748
+    second: Pool_unlocked_5
+  - first:
+      213: -7067486043962382314
+    second: Pool_unlocked_6
+  - first:
+      213: 405071649818540994
+    second: Pool_unlocked_7
+  - first:
+      213: 742653030531588147
+    second: Pool_unlocked_8
+  - first:
+      213: -8470175574584824076
+    second: Pool_unlocked_9
+  - first:
+      213: 442468461510500087
+    second: Pool_unlocked_10
+  - first:
+      213: -7939049618988066009
+    second: Pool_unlocked_11
+  - first:
+      213: -4408844453529499282
+    second: Pool_unlocked_12
+  - first:
+      213: 1849246113873063274
+    second: Pool_unlocked_13
+  - first:
+      213: 5533244169104699249
+    second: Pool_unlocked_14
+  - first:
+      213: 6319087008043589351
+    second: Pool_unlocked_15
+  - first:
+      213: 7512566207325997675
+    second: Pool_unlocked_16
+  - first:
+      213: 8566983509302054691
+    second: Pool_unlocked_17
+  - first:
+      213: -1382208274995775189
+    second: Pool_unlocked_18
+  - first:
+      213: -7492400113818465650
+    second: Pool_unlocked_19
+  - first:
+      213: -2825466128809732947
+    second: Pool_unlocked_20
+  - first:
+      213: -5283687658224454762
+    second: Pool_unlocked_21
+  - first:
+      213: 8325491625285442879
+    second: Pool_unlocked_22
+  - first:
+      213: -5843137338090017269
+    second: Pool_unlocked_23
+  - first:
+      213: 3772527143822754618
+    second: Pool_unlocked_24
+  - first:
+      213: 2860235473171166458
+    second: Pool_unlocked_25
+  - first:
+      213: 6980097002512405178
+    second: Pool_unlocked_26
+  - first:
+      213: 7465892054112016238
+    second: Pool_unlocked_27
+  - first:
+      213: -7813324871538361744
+    second: Pool_unlocked_28
+  - first:
+      213: 4308377844056044899
+    second: Pool_unlocked_29
+  - first:
+      213: -3949754286419204112
+    second: Pool_unlocked_30
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 2
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationDetail: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: Pool_unlocked_0
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 0
+        width: 1241
+        height: 1236
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75afa0efddc20c5f0800000000000000
+      internalID: -738541006927234473
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_1
+      rect:
+        serializedVersion: 2
+        x: 721
+        y: 1209
+        width: 26
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 53a27b9f39905b590800000000000000
+      internalID: -7659205060119287243
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_2
+      rect:
+        serializedVersion: 2
+        x: 790
+        y: 1151
+        width: 47
+        height: 83
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 96f3c8bafcead1cb0800000000000000
+      internalID: -4891561413294932119
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_3
+      rect:
+        serializedVersion: 2
+        x: 934
+        y: 1223
+        width: 14
+        height: 16
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e56a2ce8b77223540800000000000000
+      internalID: 4986091149082142302
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_4
+      rect:
+        serializedVersion: 2
+        x: 504
+        y: 1207
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8683e29ea6a48ab50800000000000000
+      internalID: 6604610676577941608
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_5
+      rect:
+        serializedVersion: 2
+        x: 858
+        y: 1195
+        width: 17
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c3b72ff0b89456b40800000000000000
+      internalID: 5432829387109202748
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_6
+      rect:
+        serializedVersion: 2
+        x: 1021
+        y: 1205
+        width: 6
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 618679e53ee3bed90800000000000000
+      internalID: -7067486043962382314
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_7
+      rect:
+        serializedVersion: 2
+        x: 434
+        y: 1181
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2cbf304f48a1f9500800000000000000
+      internalID: 405071649818540994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_8
+      rect:
+        serializedVersion: 2
+        x: 731
+        y: 1179
+        width: 18
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 330e33c1ffe6e4a00800000000000000
+      internalID: 742653030531588147
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_9
+      rect:
+        serializedVersion: 2
+        x: 747
+        y: 1183
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 4fe6eab1134e37a80800000000000000
+      internalID: -8470175574584824076
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_10
+      rect:
+        serializedVersion: 2
+        x: 1023
+        y: 1163
+        width: 21
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7fe95a0b8b6f32600800000000000000
+      internalID: 442468461510500087
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_11
+      rect:
+        serializedVersion: 2
+        x: 474
+        y: 1156
+        width: 9
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 72b14063f64d2d190800000000000000
+      internalID: -7939049618988066009
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_12
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 1159
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e694c6d1453a0d2c0800000000000000
+      internalID: -4408844453529499282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_13
+      rect:
+        serializedVersion: 2
+        x: 770
+        y: 1164
+        width: 7
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a6deca7fa87d9a910800000000000000
+      internalID: 1849246113873063274
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_14
+      rect:
+        serializedVersion: 2
+        x: 1043
+        y: 1159
+        width: 9
+        height: 15
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 17facf261480acc40800000000000000
+      internalID: 5533244169104699249
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_15
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 1152
+        width: 10
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 7ee59336728e1b750800000000000000
+      internalID: 6319087008043589351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_16
+      rect:
+        serializedVersion: 2
+        x: 297
+        y: 1148
+        width: 7
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6a054b892ff14860800000000000000
+      internalID: 7512566207325997675
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_17
+      rect:
+        serializedVersion: 2
+        x: 875
+        y: 1146
+        width: 12
+        height: 17
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 32f0494ac1a04e670800000000000000
+      internalID: 8566983509302054691
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_18
+      rect:
+        serializedVersion: 2
+        x: 902
+        y: 1140
+        width: 13
+        height: 20
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b29754ba5e861dce0800000000000000
+      internalID: -1382208274995775189
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_19
+      rect:
+        serializedVersion: 2
+        x: 936
+        y: 1154
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e8a01ccfac5a50890800000000000000
+      internalID: -7492400113818465650
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_20
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 923
+        width: 5
+        height: 54
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: da4d56b968de9c8d0800000000000000
+      internalID: -2825466128809732947
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_21
+      rect:
+        serializedVersion: 2
+        x: 0
+        y: 152
+        width: 5
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6937a6ba1129ca6b0800000000000000
+      internalID: -5283687658224454762
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_22
+      rect:
+        serializedVersion: 2
+        x: 528
+        y: 85
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f3dd0a9d5861a8370800000000000000
+      internalID: 8325491625285442879
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_23
+      rect:
+        serializedVersion: 2
+        x: 715
+        y: 87
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b0ea25d9c8109eea0800000000000000
+      internalID: -5843137338090017269
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_24
+      rect:
+        serializedVersion: 2
+        x: 930
+        y: 79
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a3303191375ba5430800000000000000
+      internalID: 3772527143822754618
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_25
+      rect:
+        serializedVersion: 2
+        x: 981
+        y: 69
+        width: 7
+        height: 13
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: af4b658320991b720800000000000000
+      internalID: 2860235473171166458
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_26
+      rect:
+        serializedVersion: 2
+        x: 852
+        y: 47
+        width: 13
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ab2558cdd394ed060800000000000000
+      internalID: 6980097002512405178
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_27
+      rect:
+        serializedVersion: 2
+        x: 892
+        y: 53
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e6712c8644d2c9760800000000000000
+      internalID: 7465892054112016238
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_28
+      rect:
+        serializedVersion: 2
+        x: 900
+        y: 43
+        width: 41
+        height: 23
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 07a3b351d6e719390800000000000000
+      internalID: -7813324871538361744
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_29
+      rect:
+        serializedVersion: 2
+        x: 1031
+        y: 45
+        width: 17
+        height: 19
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 365bf1982de6acb30800000000000000
+      internalID: 4308377844056044899
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: Pool_unlocked_30
+      rect:
+        serializedVersion: 2
+        x: 1077
+        y: 35
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0f728e73767af29c0800000000000000
+      internalID: -3949754286419204112
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      Pool_unlocked_0: -738541006927234473
+      Pool_unlocked_1: -7659205060119287243
+      Pool_unlocked_10: 442468461510500087
+      Pool_unlocked_11: -7939049618988066009
+      Pool_unlocked_12: -4408844453529499282
+      Pool_unlocked_13: 1849246113873063274
+      Pool_unlocked_14: 5533244169104699249
+      Pool_unlocked_15: 6319087008043589351
+      Pool_unlocked_16: 7512566207325997675
+      Pool_unlocked_17: 8566983509302054691
+      Pool_unlocked_18: -1382208274995775189
+      Pool_unlocked_19: -7492400113818465650
+      Pool_unlocked_2: -4891561413294932119
+      Pool_unlocked_20: -2825466128809732947
+      Pool_unlocked_21: -5283687658224454762
+      Pool_unlocked_22: 8325491625285442879
+      Pool_unlocked_23: -5843137338090017269
+      Pool_unlocked_24: 3772527143822754618
+      Pool_unlocked_25: 2860235473171166458
+      Pool_unlocked_26: 6980097002512405178
+      Pool_unlocked_27: 7465892054112016238
+      Pool_unlocked_28: -7813324871538361744
+      Pool_unlocked_29: 4308377844056044899
+      Pool_unlocked_3: 4986091149082142302
+      Pool_unlocked_30: -3949754286419204112
+      Pool_unlocked_4: 6604610676577941608
+      Pool_unlocked_5: 5432829387109202748
+      Pool_unlocked_6: -7067486043962382314
+      Pool_unlocked_7: 405071649818540994
+      Pool_unlocked_8: 742653030531588147
+      Pool_unlocked_9: -8470175574584824076
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

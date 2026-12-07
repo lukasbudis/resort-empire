@@ -1,23 +1,54 @@
-
 using NUnit.Framework;
-using UnityEngine;
 
 namespace ResortEmpire
 {
     public class RewardTests
     {
-
-        [Test]
-        public void GetRewardCoinsAllWaves(
-            [Values(1, 2, 3, 4, 5, 6, 7, 8)] int waveId,
-            [Values(40, 55, 70, 80, 90, 100)] int score)
+        [SetUp]
+        public void SetUp()
         {
-            int guests = UtilConfig.getGuestsInWave(waveId);
-            int coinsPerUnit = UtilConfig.getCoinsPerUnit();
-            float multiplier = UtilConfig.getWaveMultiplier(score);
-            int expectedCoins = Mathf.RoundToInt(guests * coinsPerUnit * multiplier);
+            UtilConfig.loadConfig();
+            UtilConfig.setFastMode(false);
+        }
 
-            int actualCoins = RewardUtil.getRewardCoins(waveId, score);
+        [TestCase(0)]
+        [TestCase(25)]
+        [TestCase(39)]
+        public void BelowFirstThresholdReturnsRatingOneAndMultiplier(int score)
+        {
+            Assert.AreEqual(1, UtilConfig.getWaveRating(score));
+            Assert.AreEqual(0.4f, UtilConfig.getWaveMultiplier(score), 0.0001f);
+            Assert.AreEqual(0.4f, UtilConfig.getWaveMultiplierByRating(1), 0.0001f);
+        }
+
+        [TestCase(35, 141)]
+        [TestCase(40, 141)]
+        [TestCase(55, 211)]
+        [TestCase(70, 282)] 
+        [TestCase(80, 352)]
+        [TestCase(90, 422)]
+        [TestCase(100, 458)]
+        public void Wave1ReturnsExpectedCoins(int score, int expectedCoins)
+        {
+            var availableNeeds = new[] { "rooms", "drinks", "food" };
+
+            int actualCoins = RewardUtil.getRewardCoins(1, score, availableNeeds);
+
+            Assert.AreEqual(expectedCoins, actualCoins);
+        }
+
+        [TestCase(39, 307)] 
+        [TestCase(40, 307)]
+        [TestCase(55, 461)]
+        [TestCase(70, 614)]
+        [TestCase(80, 768)] 
+        [TestCase(90, 922)]
+        [TestCase(100, 998)]
+        public void Wave4NoPoolReturnsExpectedCoins(int score, int expectedCoins)
+        {
+            var availableNeedsWithoutPool = new[] { "rooms", "drinks", "food" };
+
+            int actualCoins = RewardUtil.getRewardCoins(4, score, availableNeedsWithoutPool);
 
             Assert.AreEqual(expectedCoins, actualCoins);
         }

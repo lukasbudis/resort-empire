@@ -11,13 +11,19 @@ public class WorkerPlacement : MonoBehaviour
     private void OnEnable()
     {
         if (runner != null)
+        {
             runner.WorkerMoved += OnWorkerMoved;
+            runner.BuildingPurchased += OnBuildingPurchased;
+        }
     }
 
     private void OnDisable()
     {
         if (runner != null)
+        {
             runner.WorkerMoved -= OnWorkerMoved;
+            runner.BuildingPurchased -= OnBuildingPurchased;
+        }
     }
 
     public void Apply(MainConfig config)
@@ -70,5 +76,13 @@ public class WorkerPlacement : MonoBehaviour
 
         worker.transform.position = building.workerPoint.position;
         worker.gameObject.SetActive(true);
+    }
+    private void OnBuildingPurchased(string buildingId)
+    {
+        if (runner != null && runner.HasWorker(buildingId))
+        {
+            string workerId = runner.GetWorkerId(buildingId);
+            PlaceWorker(workerId, buildingId);
+        }
     }
 }

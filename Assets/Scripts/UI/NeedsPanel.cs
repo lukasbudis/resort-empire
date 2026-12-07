@@ -54,6 +54,7 @@ public class NeedsPanel : MonoBehaviour
         }
 
         runner.GameStateChanged += OnGameStateChanged;
+        runner.WorkerMoved += OnWorkerMoved;
         runner.Ticked += MarkDirty;
 
         OnGameStateChanged(runner.CurrentState);
@@ -71,6 +72,7 @@ public class NeedsPanel : MonoBehaviour
             return;
 
         runner.GameStateChanged -= OnGameStateChanged;
+        runner.WorkerMoved -= OnWorkerMoved;
         runner.Ticked -= MarkDirty;
     }
 
@@ -109,6 +111,12 @@ public class NeedsPanel : MonoBehaviour
         dirty = true;
     }
 
+    private void OnWorkerMoved(string workerId, string fromBuildingId, string toBuildingId)
+    {
+        // S3 can move a worker while the simulation is paused, between ticks.
+        Render();
+    }
+
     // Several ticks can run in one frame; the panel redraws at most once per frame.
     private void LateUpdate()
     {
@@ -144,8 +152,21 @@ public class NeedsPanel : MonoBehaviour
                 slot.gameObject.SetActive(used);
 
             if (used)
-                slot.Bind(data.Rows[i], FindVisual(data.Rows[i].Need));
+            {
+                var row = data.Rows[i];
+                slot.Bind(row, FindVisual(row.Need), GetStaffing(row.Need));
+            }
         }
+    }
+
+    private bool? GetStaffing(NeedType need)
+    {
+        string buildingId = runner.GetBuildingIdForNeed(need);
+        var assignments = runner.WorkerAssignments;
+        if (buildingId == null || assignments == null || !assignments.TryGetValue(buildingId, out var workerId))
+            return null;
+
+        return workerId != null;
     }
 
     private NeedVisual FindVisual(NeedType need)
