@@ -109,20 +109,28 @@ namespace ResortEmpire
             if (!need.HasValue)
                 return null;
 
-            if (!simulation.TryGetBuildingService(need.Value, out var service))
-                return null;
-
-            var next = service.GetNextUpgradeLevel();
-            if (next == null)
+            if (!simulation.TryGetBuildingService(need.Value, out _))
                 return null;
 
             foreach (var building in buildingNeeds)
             {
                 if (building.Value == need.Value && availableBuildingIds.Contains(building.Key))
-                    return new BuildingUpgradeSuggestion(building.Key, service.Level,
-                        next.level, service.Capacity, next.capacity);
+                    return GetBuildingUpgrade(building.Key);
             }
             return null;
+        }
+
+        // SCRUM-167: the upgrade offered after tapping a building on S1 (FR-26).
+        // Null during the wave (FR-24), at the highest level, or for a locked or unknown building.
+        public BuildingUpgradeSuggestion GetBuildingUpgrade(string buildingId)
+        {
+            if (CurrentState != GameState.AwaitingWave || !TryGetAvailableService(buildingId, out var service))
+                return null;
+
+            var next = service.GetNextUpgradeLevel();
+            return next == null
+                ? null
+                : new BuildingUpgradeSuggestion(buildingId, service.Level, next.level, service.Capacity, next.capacity);
         }
 
         public void StartNextWave()

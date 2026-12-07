@@ -173,6 +173,14 @@ namespace ResortEmpire
 
         public BuildingUpgradeSuggestion GetUpgradeSuggestion() => gameCycle?.GetUpgradeSuggestion();
 
+        // SCRUM-167: upgrade offered after tapping a building on S1. Null when it cannot be upgraded now.
+        public BuildingUpgradeSuggestion GetBuildingUpgrade(string buildingId) =>
+            gameCycle?.GetBuildingUpgrade(buildingId);
+
+        // The S1 menu shows Upgrade when the next level exists and has a price; Coins are checked on S5.
+        public bool CanOfferUpgrade(string buildingId) =>
+            GetBuildingUpgrade(buildingId) != null && TryGetUpgradePrice(buildingId, out _, out _);
+
         public NeedsPanelData GetNeedsPanelData()
         {
             if (simulation?.CurrentWave == null || CurrentState != GameState.WaveInProgress)
