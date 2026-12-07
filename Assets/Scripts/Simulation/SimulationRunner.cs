@@ -107,6 +107,54 @@ namespace ResortEmpire
         public bool TryIncreaseBuildingCapacity(string buildingId) =>
             gameCycle?.TryIncreaseBuildingCapacity(buildingId) ?? false;
 
+        // Need of an available building, e.g. for the capacity label on S5.
+        public bool TryGetBuildingNeed(string buildingId, out NeedType need)
+        {
+            need = default;
+            return buildingId != null && availableBuildingIds.Contains(buildingId)
+                && buildingNeeds.TryGetValue(buildingId, out need);
+        }
+
+        // Price of the next level from config (FR-24, FR-25); false when the building
+        // is not available or has no next level.
+        public bool TryGetUpgradePrice(string buildingId, out int cost, out int resortValueGain)
+        {
+            cost = resortValueGain = 0;
+            if (gameCycle == null || !gameCycle.TryGetBuildingSeats(buildingId, out int level, out _))
+                return false;
+
+            int targetLevel = level + 1;
+            int configuredCost = UtilConfig.getBuildingUpgradeCost(buildingId, targetLevel);
+            int configuredGain = UtilConfig.getBuildingUpgradeResortValue(buildingId, targetLevel);
+            if (configuredCost < 0 || configuredGain < 0)
+                return false;
+
+            cost = configuredCost;
+            resortValueGain = configuredGain;
+            return true;
+        }
+
+        // Upgrade from S5 (SCRUM-165), from the building on S1 (SCRUM-167) and from tests (SCRUM-171).
+        // Only in AWAITING_WAVE, below level 3 and with enough Coins: takes the price, adds
+        // Resort Value and seats. Otherwise nothing changes and the result is false.
+        public bool TryUpgradeBuilding(string buildingId)
+        {
+            if (gameCycle == null || !gameCycle.CanIncreaseBuildingCapacity(buildingId)
+                || !TryGetUpgradePrice(buildingId, out int cost, out int resortValueGain)
+                || !ResourceValues.canSubtractsCoins(cost)
+                || !ResourceValues.TryPurchase(cost, resortValueGain))
+                return false;
+
+            if (gameCycle.TryIncreaseBuildingCapacity(buildingId))
+                return true;
+
+            // Not reachable after CanIncreaseBuildingCapacity (same rules, one thread). If it ever
+            // happens, the Coins are returned; Resort Value never decreases (SCRUM-158), so its gain stays.
+            ResourceValues.addCoins(cost);
+            Debug.LogError($"Vylepsenie budovy '{buildingId}' sa nepodarilo; Coins boli vratene, Resort Value nie.", this);
+            return false;
+        }
+
         private void InitializeWorkers()
         {
             var availableNeeds = new Dictionary<string, NeedType>(StringComparer.Ordinal);

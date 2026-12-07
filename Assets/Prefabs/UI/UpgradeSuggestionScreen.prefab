@@ -482,6 +482,7 @@ GameObject:
   - component: {fileID: 2020964615681091530}
   - component: {fileID: 5833560799283283850}
   - component: {fileID: 8313880221692780498}
+  - component: {fileID: 3926206630044822155}
   m_Layer: 0
   m_Name: UpgradeSuggestionScreen
   m_TagString: Untagged
@@ -572,6 +573,52 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &3926206630044822155
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1254520846288484503}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 23c0d60955784934698c6a4a7bb6c302, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UpgradeSuggestionScreen
+  runner: {fileID: 0}
+  content: {fileID: 3522384959830890292}
+  nameText: {fileID: 3185236726115259670}
+  iconImage: {fileID: 1076069790924129864}
+  capacityLabelText: {fileID: 446627380916554402}
+  capacityLabelFormat: '{0} Capacity'
+  capacityValueText: {fileID: 1452883698344244912}
+  capacityValueFormat: "<color=#451A03>{0}</color> \u2192 <color=#10B981>{1}</color>"
+  costText: {fileID: 1413386384316852515}
+  resortValueText: {fileID: 683170574901108051}
+  resortValueFormat: +{0} Resort Value
+  upgradeNowButton: {fileID: 3118871645783331706}
+  laterButton: {fileID: 8884974256489625894}
+  visuals:
+  - buildingId: Reception
+    title: Reception
+    icon: {fileID: -2604930201703856018, guid: 5825dd469d68c164ebffd07d06382558, type: 3}
+    noWorker: {fileID: 0}
+  - buildingId: Restaurant
+    title: Restaurant
+    icon: {fileID: 8596498549458188196, guid: 03635763c2683df42a186cfa7105ee8e, type: 3}
+    noWorker: {fileID: 0}
+  - buildingId: BeachBar
+    title: Beach Bar
+    icon: {fileID: 3585657751886058601, guid: 23bc2ed4e120405428211a251f7371f8, type: 3}
+    noWorker: {fileID: 0}
+  - buildingId: Pool
+    title: Pool
+    icon: {fileID: 21300000, guid: 7db3db508dda3564a874c5888ea18135, type: 3}
+    noWorker: {fileID: 0}
+  - buildingId: Bungalows
+    title: Bungalows
+    icon: {fileID: 21300000, guid: def97d290e1301b4899f4500aeebfb91, type: 3}
+    noWorker: {fileID: 0}
 --- !u!1 &1363962790450997605
 GameObject:
   m_ObjectHideFlags: 0
