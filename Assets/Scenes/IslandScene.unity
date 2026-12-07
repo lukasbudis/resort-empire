@@ -321,6 +321,8 @@ GameObject:
   - component: {fileID: 222080772}
   - component: {fileID: 222080771}
   - component: {fileID: 222080770}
+  - component: {fileID: 222080774}
+  - component: {fileID: 222080773}
   m_Layer: 0
   m_Name: Pool
   m_TagString: Untagged
@@ -448,6 +450,43 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &222080773
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 222080769}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a501e04836683184ab5e1f46ea1e9fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConstructionSiteView
+  buildingId: Pool
+  runner: {fileID: 2128252996}
+  s9ScreenObject: {fileID: 0}
+  onSiteTapped:
+    m_PersistentCalls:
+      m_Calls: []
+  lockedSiteSprite: {fileID: 21300000, guid: 04258cc4dfe48b3438f9638a136001b8, type: 3}
+  unlockedSiteSprite: {fileID: -738541006927234473, guid: 013f1d74a868dbf42836b50839f6cd11, type: 3}
+  builtBuildingSprite: {fileID: 21300000, guid: fbcde739f23e3a449b2ae14c05590831, type: 3}
+  workerSlotRoot: {fileID: 1097344392}
+--- !u!114 &222080774
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 222080769}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e3687132c893e44f87bee93d4b82838, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingTapTarget
+  buildingId: Pool
+  runner: {fileID: 2128252996}
+  allocationScreen: {fileID: 640149376}
 --- !u!224 &349877698 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8701045643858184196, guid: 9f7ac778afb2fa04da65f1e910392ac4, type: 3}
@@ -1807,9 +1846,13 @@ MonoBehaviour:
   - {fileID: 90632993}
   - {fileID: 1870946171}
   - {fileID: 821738561}
+  - {fileID: 1097344394}
+  - {fileID: 1097344393}
   workers:
   - {fileID: 1620615290}
   - {fileID: 44812084}
+  - {fileID: 2106466497}
+  - {fileID: 2106466498}
 --- !u!4 &1039641732
 Transform:
   m_ObjectHideFlags: 0
@@ -1833,13 +1876,29 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 419312565926165152, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 687399777830607311, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 910065795312464501, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4380228282913728157, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
       propertyPath: m_Name
       value: WorkerSlots
+      objectReference: {fileID: 0}
+    - target: {fileID: 5155190909069631428, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      propertyPath: m_Name
+      value: Worker_Bungalow_Preview
+      objectReference: {fileID: 0}
+    - target: {fileID: 6755316826248699382, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      propertyPath: m_Name
+      value: Worker_Pool_Preview
       objectReference: {fileID: 0}
     - target: {fileID: 7387531827026718783, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
       propertyPath: m_IsActive
@@ -1916,7 +1975,67 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6893191855323657216, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 821738561}
+    - targetCorrespondingSourceObject: {fileID: 419312565926165152, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1097344394}
+    - targetCorrespondingSourceObject: {fileID: 6755316826248699382, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2106466497}
+    - targetCorrespondingSourceObject: {fileID: 910065795312464501, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1097344393}
+    - targetCorrespondingSourceObject: {fileID: 5155190909069631428, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2106466498}
   m_SourcePrefab: {fileID: 100100000, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+--- !u!4 &1097344389 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6661618065590042184, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1097344390 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 910065795312464501, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &1097344391 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 6935312032193032366, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1097344392 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 419312565926165152, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1097344393
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1097344390}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1449fa36b19b384890aa5fd88f11a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingWorkerPoint
+  buildingId: Bungalows
+  workerPoint: {fileID: 1097344389}
+--- !u!114 &1097344394
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1097344392}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d1449fa36b19b384890aa5fd88f11a90, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingWorkerPoint
+  buildingId: Pool
+  workerPoint: {fileID: 1097344391}
 --- !u!1 &1117525120 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 4192482944547699748, guid: 9c47abd2f8dfd49489ff312ffaa08221, type: 3}
@@ -2256,6 +2375,8 @@ GameObject:
   - component: {fileID: 1505464576}
   - component: {fileID: 1505464575}
   - component: {fileID: 1505464574}
+  - component: {fileID: 1505464578}
+  - component: {fileID: 1505464577}
   m_Layer: 0
   m_Name: Bungalows
   m_TagString: Untagged
@@ -2383,6 +2504,43 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1505464577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505464573}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a501e04836683184ab5e1f46ea1e9fe2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ConstructionSiteView
+  buildingId: Bungalows
+  runner: {fileID: 2128252996}
+  s9ScreenObject: {fileID: 0}
+  onSiteTapped:
+    m_PersistentCalls:
+      m_Calls: []
+  lockedSiteSprite: {fileID: 21300000, guid: 04258cc4dfe48b3438f9638a136001b8, type: 3}
+  unlockedSiteSprite: {fileID: 6271895383131308436, guid: d9a7197691f2ca44abaa95c400fc6b5c, type: 3}
+  builtBuildingSprite: {fileID: 21300000, guid: 3e30503dc77239e449841bd190ee6abe, type: 3}
+  workerSlotRoot: {fileID: 1097344390}
+--- !u!114 &1505464578
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1505464573}
+  m_Enabled: 0
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4e3687132c893e44f87bee93d4b82838, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingTapTarget
+  buildingId: Bungalows
+  runner: {fileID: 2128252996}
+  allocationScreen: {fileID: 640149376}
 --- !u!1 &1512965668
 GameObject:
   m_ObjectHideFlags: 0
@@ -2907,6 +3065,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &1960856928 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3676311970007730916, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1960856929 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 424244669779588813, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &2025338740 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2920983867920213330, guid: 9c47abd2f8dfd49489ff312ffaa08221, type: 3}
@@ -2918,6 +3086,42 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!1 &2106466495 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6755316826248699382, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &2106466496 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5155190909069631428, guid: dd94209c44ca68049b20eb08af98709a, type: 3}
+  m_PrefabInstance: {fileID: 1097344388}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2106466497
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106466495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4008e1d266d674196de012f94e2cbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorkerActor
+  workerId: Worker3
+--- !u!114 &2106466498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2106466496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0c4008e1d266d674196de012f94e2cbd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WorkerActor
+  workerId: Worker4
 --- !u!114 &2118374680 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7408623219246055261, guid: 9c47abd2f8dfd49489ff312ffaa08221, type: 3}
@@ -4302,6 +4506,14 @@ PrefabInstance:
       propertyPath: visuals.Array.data[2].noWorker
       value: 
       objectReference: {fileID: 829125536}
+    - target: {fileID: 6724763359992188026, guid: 984b2609938dec7408dc8b1aeb914796, type: 3}
+      propertyPath: visuals.Array.data[3].noWorker
+      value: 
+      objectReference: {fileID: 1960856929}
+    - target: {fileID: 6724763359992188026, guid: 984b2609938dec7408dc8b1aeb914796, type: 3}
+      propertyPath: visuals.Array.data[4].noWorker
+      value: 
+      objectReference: {fileID: 1960856928}
     - target: {fileID: 6779705665061078121, guid: 984b2609938dec7408dc8b1aeb914796, type: 3}
       propertyPath: m_Color.b
       value: 0.05490196
