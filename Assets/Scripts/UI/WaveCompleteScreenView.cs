@@ -3,6 +3,7 @@ using ResortEmpire;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using System;
 
 public class WaveCompleteScreenView : MonoBehaviour
 {
@@ -17,6 +18,7 @@ public class WaveCompleteScreenView : MonoBehaviour
     [SerializeField] private GameObject[] stars;
     [SerializeField] private Button claimButton;
     [SerializeField] private WaveRatingStarsView ratingStarsView;
+    public event Action RewardsClaimed;
 
     private void Awake()
     {
@@ -99,17 +101,19 @@ public class WaveCompleteScreenView : MonoBehaviour
         
         content.SetActive(true);
         Debug.Log($"S4 zobrazuje výsledok vlny {result.WaveId}.", this);
-        ratingStarsView.DisplayRating(result.Rating);
-    }
+        if (ratingStarsView != null)
+            ratingStarsView.DisplayRating(result.Rating);
+        }
 
         private void ClaimRewards()
         {
-            if (!runner.ClaimWaveRewards())
+            if (runner == null || !runner.ClaimWaveRewards())
                 return;
 
             if (content != null)
                 content.SetActive(false);
 
+            RewardsClaimed?.Invoke();
         }
 
     private static string NeedLabel(NeedType need)

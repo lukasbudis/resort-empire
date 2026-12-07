@@ -2,7 +2,7 @@ using ResortEmpire;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
-
+using System;
 
 public sealed class AreaPurchaseScreenView : MonoBehaviour
 {
@@ -26,6 +26,8 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
     [SerializeField] private string unavailableMessage = "This area cannot be purchased right now.";
 
     private string buildingId;
+    public event Action Closed;
+    public bool IsOpen => !string.IsNullOrEmpty(buildingId);
 
     private void Awake()
     {
@@ -140,6 +142,7 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
             content.SetActive(false);
 
         buildingId = null;
+        Closed?.Invoke();
     }
 
     private static string FormatNeed(string need)
