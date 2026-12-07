@@ -124,6 +124,77 @@ namespace ResortEmpire
             }
         }
 
+        [Test]
+        public void SuccessfulUpgradeRaisesCapacityChangedWithNewCapacity()
+        {
+            var service = new BuildingService(Levels(), 1, 0.1f);
+            var cycle = CreateCycle(service);
+            var events = new List<(string id, int capacity)>();
+            cycle.BuildingCapacityChanged += (id, capacity) => events.Add((id, capacity));
+
+            Assert.IsTrue(cycle.TryIncreaseBuildingCapacity("Restaurant"));
+            Assert.IsTrue(cycle.TryIncreaseBuildingCapacity("Restaurant"));
+
+            Assert.AreEqual(2, events.Count);
+            Assert.AreEqual(("Restaurant", 4), events[0]);
+            Assert.AreEqual(("Restaurant", 8), events[1]);
+        }
+
+        [Test]
+        public void FailedUpgradeDoesNotRaiseCapacityChanged()
+        {
+            var service = new BuildingService(Levels(), 3, 0.1f);
+            var cycle = CreateCycle(service);
+            int raised = 0;
+            cycle.BuildingCapacityChanged += (_, _) => raised++;
+
+            // Max level, zamknuta, neznama a null budova.
+            Assert.IsFalse(cycle.TryIncreaseBuildingCapacity("Restaurant"));
+            Assert.IsFalse(cycle.TryIncreaseBuildingCapacity("Pool"));
+            Assert.IsFalse(cycle.TryIncreaseBuildingCapacity("Unknown"));
+            Assert.IsFalse(cycle.TryIncreaseBuildingCapacity(null));
+            Assert.AreEqual(0, raised);
+        }
+
+        [Test]
+        public void UpgradeDuringWaveDoesNotRaiseCapacityChanged()
+        {
+            var service = new BuildingService(Levels(), 1, 0.1f);
+            var cycle = CreateCycle(service);
+            int raised = 0;
+            cycle.BuildingCapacityChanged += (_, _) => raised++;
+
+            cycle.StartNextWave();
+            Assert.IsFalse(cycle.TryIncreaseBuildingCapacity("Restaurant"));
+            Assert.AreEqual(0, raised);
+        }
+
+        [Test]
+        public void RunnerForwardsCapacityChanged()
+        {
+            int originalCoins = ResourceValues.getCoins();
+            var owner = new GameObject("BuildingCapacityChangedTest");
+            try
+            {
+                var runner = owner.AddComponent<SimulationRunner>();
+                if (runner.WorkerAssignments == null)
+                    typeof(SimulationRunner).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
+                        .Invoke(runner, null);
+                var events = new List<(string id, int capacity)>();
+                runner.BuildingCapacityChanged += (id, capacity) => events.Add((id, capacity));
+
+                Assert.IsTrue(runner.TryIncreaseBuildingCapacity("Reception"));
+
+                Assert.AreEqual(1, events.Count);
+                Assert.AreEqual(("Reception", 5), events[0]);
+            }
+            finally
+            {
+                Object.DestroyImmediate(owner);
+                ResourceValues.addCoins(originalCoins - ResourceValues.getCoins());
+            }
+        }
+
         private static void AssertSeats(SimulationRunner runner, string id, int expectedLevel, int expectedCapacity)
         {
             Assert.IsTrue(runner.TryGetBuildingSeats(id, out int level, out int capacity));

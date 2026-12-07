@@ -34,6 +34,8 @@ namespace ResortEmpire
         // Verejna fasada pre S3 a mapu; UI nemeni konfiguraciu ani obsluhy priamo.
         public IReadOnlyDictionary<string, string> WorkerAssignments => simulation?.WorkerAssignments;
         public event Action<string, string, string> WorkerMoved;
+        // FR-27: (buildingId, nova kapacita) po vylepseni alebo kupe budovy.
+        public event Action<string, int> BuildingCapacityChanged;
         public bool HasWorker(string buildingId) => simulation?.HasWorker(buildingId) ?? false;
         public string GetWorkerId(string buildingId) => RequireSimulation().GetWorkerId(buildingId);
         public string GetWorkerBuildingId(string workerId) => RequireSimulation().GetWorkerBuildingId(workerId);
@@ -119,6 +121,8 @@ namespace ResortEmpire
                 );
 
                 gameCycle.GameStateChanged += state => GameStateChanged?.Invoke(state);
+                gameCycle.BuildingCapacityChanged += (buildingId, capacity) =>
+                    BuildingCapacityChanged?.Invoke(buildingId, capacity);
                 gameCycle.WaveCompleted += HandleWaveCompleted;
                 // gameCycle.WaveCompleted += waveId => WaveCompleted?.Invoke(waveId);
             }
