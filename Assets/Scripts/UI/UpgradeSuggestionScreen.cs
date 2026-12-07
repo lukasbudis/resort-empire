@@ -174,7 +174,10 @@ public class UpgradeSuggestionScreen : MonoBehaviour
             return;
 
         // The suggestion is read again, so seats and price always belong to the same level.
-        BuildingUpgradeSuggestion latest = runner.GetUpgradeSuggestion();
+        // From the map (SCRUM-167) it is the tapped building, after the wave the suggested one.
+        BuildingUpgradeSuggestion latest = OpenedFromMap
+            ? runner.GetBuildingUpgrade(suggestion.BuildingId)
+            : runner.GetUpgradeSuggestion();
         if (latest == null || latest.BuildingId != suggestion.BuildingId
             || !runner.TryGetUpgradePrice(latest.BuildingId, out int cost, out int resortValueGain))
         {
