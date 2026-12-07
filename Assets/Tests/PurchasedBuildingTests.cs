@@ -45,6 +45,7 @@ namespace ResortEmpire
         public void PoolAddsOneWorkerToExistingAllocationAndKeepsBothTransfersAvailable()
         {
             CreateSimulation();
+            cycle.UnlockAreaDebug("Pool");
             var assignments = simulation.WorkerAssignments;
             Assert.IsTrue(cycle.TryAddPurchasedBuilding("Pool"));
             Assert.AreEqual(4, assignments.Count);
@@ -64,6 +65,7 @@ namespace ResortEmpire
             Assert.AreEqual("Worker1", assignments["Pool"]);
             Assert.AreEqual(1f, pool.PerformanceMultiplier);
 
+            cycle.UnlockAreaDebug("Bungalows");
             Assert.IsTrue(cycle.TryAddPurchasedBuilding("Bungalows"));
             Assert.AreEqual("Bungalows", simulation.GetBuildingIdForNeed(NeedType.OceanView));
             Assert.AreEqual(4, assignments.Values.Where(id => id != null).Distinct().Count());
@@ -75,6 +77,7 @@ namespace ResortEmpire
         {
             CreateSimulation();
             Assert.IsFalse(cycle.GetNextWaveForecast().Rows.Any(row => row.Need == NeedType.Relax));
+            cycle.UnlockAreaDebug("Pool");
             cycle.StartNextWave();
             Assert.IsFalse(cycle.TryAddPurchasedBuilding("Pool"));
             Assert.IsNull(simulation.GetBuildingIdForNeed(NeedType.Relax));
@@ -96,6 +99,7 @@ namespace ResortEmpire
             CompleteCurrentWave();
             Assert.AreEqual(3, pool.TotalServed);
             Assert.AreEqual(GameState.AllWavesCompleted, cycle.CurrentState);
+            cycle.UnlockAreaDebug("Bungalows");
             Assert.IsFalse(cycle.TryAddPurchasedBuilding("Bungalows"));
             Assert.IsFalse(simulation.WorkerAssignments.ContainsKey("Bungalows"));
         }
@@ -114,6 +118,7 @@ namespace ResortEmpire
             Assert.IsFalse(cycle.TryAddPurchasedBuilding(null));
             Assert.IsFalse(cycle.TryAddPurchasedBuilding("Unknown"));
             Assert.IsFalse(cycle.TryAddPurchasedBuilding("BeachBar"));
+            cycle.UnlockAreaDebug("Pool");
             Assert.IsTrue(cycle.TryAddPurchasedBuilding("Pool"));
             Assert.IsTrue(simulation.TryMoveWorker("Pool", "BeachBar"));
             string worker = simulation.GetWorkerId("BeachBar");
@@ -128,6 +133,7 @@ namespace ResortEmpire
         public void PurchasePreservesExistingWorkerWhoseIdMatchesTheNextNumber()
         {
             CreateSimulation("Worker3");
+            cycle.UnlockAreaDebug("Pool");
             Assert.IsTrue(cycle.TryAddPurchasedBuilding("Pool"));
 
             var assignments = simulation.WorkerAssignments;
@@ -153,11 +159,13 @@ namespace ResortEmpire
                     typeof(SimulationRunner).GetMethod("Awake", BindingFlags.Instance | BindingFlags.NonPublic)
                         .Invoke(runner, null);
 
+                runner.UnlockAreaDebug(purchased);
                 Assert.IsTrue(runner.TryAddPurchasedBuilding(purchased));
                 Assert.AreEqual("Worker3", runner.GetWorkerId(purchased));
                 Assert.AreEqual(purchased, runner.GetBuildingIdForNeed(need));
                 runner.StartNextWave();
                 Assert.AreEqual(GameState.WaveInProgress, runner.CurrentState);
+                runner.UnlockAreaDebug(other);
                 Assert.IsFalse(runner.TryAddPurchasedBuilding(other));
                 Assert.IsFalse(runner.WorkerAssignments.ContainsKey(other));
             }

@@ -81,6 +81,8 @@ public class NeedsPanelStaffingTests
     [Test]
     public void FirstRenderIncludesPurchasedBuildingsAndMovesMadeBeforeTheWave()
     {
+        Assert.IsTrue(runner.UnlockAreaDebug("Pool"));
+        Assert.IsTrue(runner.UnlockAreaDebug("Bungalows"));
         Assert.IsTrue(runner.TryAddPurchasedBuilding("Pool"));
         Assert.IsTrue(runner.TryAddPurchasedBuilding("Bungalows"));
         Assert.IsTrue(runner.TryMoveWorker("Reception", "BeachBar"));

@@ -30,6 +30,7 @@ namespace ResortEmpire
         public event Action<int> WaveCompleted;
         
         public event Action Ticked;
+        public event Action<string> AreaUnlocked;
 
         // Verejna fasada pre S3 a mapu; UI nemeni konfiguraciu ani obsluhy priamo.
         public IReadOnlyDictionary<string, string> WorkerAssignments => simulation?.WorkerAssignments;
@@ -117,11 +118,13 @@ namespace ResortEmpire
                     config.wave_settings.waves,
                     UtilConfig.getWaveTimer(),
                     buildingNeeds,
-                    availableBuildingIds
+                    availableBuildingIds,
+                    UtilConfig.getBuildingUnlockWaves()
                 );
 
                 gameCycle.GameStateChanged += state => GameStateChanged?.Invoke(state);
                 gameCycle.WaveCompleted += HandleWaveCompleted;
+                gameCycle.AreaUnlocked += id => AreaUnlocked?.Invoke(id);
                 // gameCycle.WaveCompleted += waveId => WaveCompleted?.Invoke(waveId);
             }
             catch (Exception exception)
@@ -308,5 +311,11 @@ namespace ResortEmpire
             ResourceValues.addCoins(LastWaveResult.CoinsReward);
             return true;
         }
+
+        public AreaState GetAreaState(string buildingId) => gameCycle?.GetAreaState(buildingId) ?? AreaState.Locked;
+        public AreaOfferState GetAreaOfferState(string buildingId) => gameCycle?.GetAreaOfferState(buildingId) ?? AreaOfferState.None;
+        public void OpenAreaOffer(string buildingId) => gameCycle?.OpenAreaOffer(buildingId);
+        public void CloseAreaOffer(string buildingId) => gameCycle?.CloseAreaOffer(buildingId);
+        public bool UnlockAreaDebug(string buildingId) => gameCycle?.UnlockAreaDebug(buildingId) ?? false;
     }
 }

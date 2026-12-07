@@ -84,6 +84,7 @@ public class BuildingsConfig
     public float service_time;
     public int unlock_cost;
     public int unlock_resort_value;
+    public int unlock_wave;
     public LevelConfig[] levels;
 
     public void Validate()
