@@ -139,6 +139,40 @@ public static class UtilConfig
         return null;
     }
 
+    public static int getBuildingUnlockWave(string buildingId)
+    {
+        if (data == null || string.IsNullOrEmpty(buildingId))
+        {
+            return -1;
+        }
+
+        BuildingsConfig building = getBuildingsById(buildingId);
+        if (building == null || building.unlock_wave < 0)
+        {
+            return -1;
+        }
+
+        return building.unlock_wave;
+    }
+
+    public static System.Collections.Generic.Dictionary<string, int> getBuildingUnlockWaves()
+    {
+        var result = new System.Collections.Generic.Dictionary<string, int>();
+        if (data == null || data.buildings == null)
+        {
+            return result;
+        }
+
+        foreach (var building in data.buildings)
+        {
+            if (building != null && !string.IsNullOrEmpty(building.id))
+            {
+                result[building.id] = building.unlock_wave;
+            }
+        }
+        return result;
+    }
+
     public static LevelConfig getBuildingLevelData(string buildingId, int level)
     {
         var building = getBuildingsById(buildingId);
