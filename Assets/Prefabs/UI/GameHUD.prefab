@@ -994,11 +994,11 @@ MonoBehaviour:
     bottleneckWarning: Restaurant Queue Growing
   - need: 3
     title: Relax
-    icon: {fileID: 4664645138750303931, guid: d061aba4e4c677345ad81de8345f7644, type: 3}
+    icon: {fileID: 21300000, guid: 7db3db508dda3564a874c5888ea18135, type: 3}
     bottleneckWarning: Pool Queue Growing
   - need: 4
     title: Ocean View
-    icon: {fileID: -5864772685564809688, guid: 244c791fd0706e04daa2aae86b85bdf9, type: 3}
+    icon: {fileID: 21300000, guid: def97d290e1301b4899f4500aeebfb91, type: 3}
     bottleneckWarning: Bungalows Queue Growing
 --- !u!1 &7483999270937881248
 GameObject:
