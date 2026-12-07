@@ -7,6 +7,9 @@ public class WaveRatingStarsView : MonoBehaviour
     [SerializeField] private Image[] stars;
     [SerializeField] private Color inactiveColor = Color.gray;
     [SerializeField] private Color activeColor = new Color(1f, 0.75f, 0.1f);
+    // Dosiahnutá hviezda je plná, nedosiahnutá len obrys. Prázdne pole sprite nemení.
+    [SerializeField] private Sprite activeSprite;
+    [SerializeField] private Sprite inactiveSprite;
     [SerializeField] private TMP_Text perfectText;
 
     public void DisplayRating(int rating)
@@ -28,7 +31,13 @@ public class WaveRatingStarsView : MonoBehaviour
                 continue;
             }
 
-            stars[i].color = i < visibleStars
+            bool achieved = i < visibleStars;
+            Sprite sprite = achieved ? activeSprite : inactiveSprite;
+
+            if (sprite != null)
+                stars[i].sprite = sprite;
+
+            stars[i].color = achieved
                 ? activeColor
                 : inactiveColor;
         }

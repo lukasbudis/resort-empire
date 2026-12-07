@@ -32,6 +32,10 @@ namespace ResortEmpire
         public event Action<int> WaveCompleted;
         public event Action<string> AreaUnlocked;
 
+        // FR-27: mapa ukazuje pocet miest pri budove. Vola sa po vylepseni aj po kupe budovy
+        // s id budovy a novou kapacitou; neuspesny pokus ju nevyvola.
+        public event Action<string, int> BuildingCapacityChanged;
+
         public GameCycle(
             GameSimulation simulation, 
             global::WavesConfig[] waves, 
@@ -78,10 +82,16 @@ namespace ResortEmpire
             return found;
         }
 
-        public bool TryIncreaseBuildingCapacity(string buildingId) =>
-            CurrentState == GameState.AwaitingWave
-            && TryGetAvailableService(buildingId, out var service)
-            && service.TryIncreaseCapacity();
+        public bool TryIncreaseBuildingCapacity(string buildingId)
+        {
+            if (CurrentState != GameState.AwaitingWave
+                || !TryGetAvailableService(buildingId, out var service)
+                || !service.TryIncreaseCapacity())
+                return false;
+
+            BuildingCapacityChanged?.Invoke(buildingId, service.Capacity);
+            return true;
+        }
 
         public BuildingUpgradeSuggestion GetUpgradeSuggestion()
         {
@@ -203,6 +213,8 @@ namespace ResortEmpire
             availableBuildingIds.Add(buildingId);
             areaStates[buildingId] = AreaState.Purchased;
             areaOfferStates[buildingId] = AreaOfferState.None;
+            if (TryGetBuildingSeats(buildingId, out _, out int capacity))
+                BuildingCapacityChanged?.Invoke(buildingId, capacity);
             return true;
         }
 
