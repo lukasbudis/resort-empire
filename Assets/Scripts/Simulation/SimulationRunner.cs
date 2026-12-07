@@ -31,6 +31,7 @@ namespace ResortEmpire
         
         public event Action Ticked;
         public event Action<string> AreaUnlocked;
+        public event Action<string> BuildingPurchased;
 
         // Verejna fasada pre S3 a mapu; UI nemeni konfiguraciu ani obsluhy priamo.
         public IReadOnlyDictionary<string, string> WorkerAssignments => simulation?.WorkerAssignments;
@@ -49,8 +50,15 @@ namespace ResortEmpire
         private GameSimulation RequireSimulation() =>
             simulation ?? throw new InvalidOperationException("Simulacia nie je inicializovana.");
 
-        public bool TryAddPurchasedBuilding(string buildingId) =>
-            gameCycle?.TryAddPurchasedBuilding(buildingId) ?? false;
+        public bool TryAddPurchasedBuilding(string buildingId)
+        {
+            if (gameCycle != null && gameCycle.TryAddPurchasedBuilding(buildingId))
+            {
+                BuildingPurchased?.Invoke(buildingId);
+                return true;
+            }
+            return false;
+        }
 
         public bool TryGetBuildingSeats(string buildingId, out int level, out int capacity)
         {
