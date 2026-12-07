@@ -10,10 +10,10 @@ namespace ResortEmpire
     // Chapter 3 without graphics (SCRUM-171), on SimulationRunner with config.json as in the game.
     // The numbers are read from config.json, so the scenarios follow balancing changes:
     // - an area that is unlocked but not bought stays out of the next wave and its forecast (WR9),
-    //   and the same probes find its need once the area is in the simulation,
+    // - buying it through TryBuyArea costs its price, adds Resort Value and brings the building,
+    //   its Worker and its need into the next wave and its forecast (AC7a, AC7b),
     // - an upgrade after a wave with a bottleneck adds seats at once, costs its price, adds
     //   Resort Value and shortens the next wave (FR-23 to FR-26).
-    // Buying through TryBuyArea with its price (AC7a, AC7b) is added with SCRUM-164.
     public class ResortGrowthScenarioTests
     {
         private const BindingFlags Members = BindingFlags.Instance | BindingFlags.NonPublic;
@@ -64,17 +64,37 @@ namespace ResortEmpire
             Assert.AreEqual(AreaState.Unlocked, runner.GetAreaState(buildingId), "A wave does not buy the area.");
         }
 
-        // Control for the test above: with the area in the simulation the same probes find its need.
+        // AC7a (Pool) and AC7b (Bungalows). It is also the control for the test above: once the area
+        // is bought, the same probes find its need.
         [TestCase("Pool", NeedType.Relax)]
         [TestCase("Bungalows", NeedType.OceanView)]
-        public void BoughtAreaJoinsTheNextWaveWithItsWorker(string buildingId, NeedType need)
+        public void BuyingAnAreaPaysItsPriceAndAddsBuildingWorkerAndNeed(string buildingId, NeedType need)
         {
             SimulationRunner runner = PlayUntilUnlocked(buildingId, need, out int nextWaveId);
+            int cost = UtilConfig.getBuildingUnlockCost(buildingId);
+            int resortValueGain = UtilConfig.getBuildingUnlockResortValue(buildingId);
+            Assert.Greater(cost, 0, $"config.json has no price for {buildingId}.");
 
-            // The simulation part of buying (SCRUM-154); TryBuyArea (SCRUM-164) adds the price.
-            Assert.IsTrue(runner.TryAddPurchasedBuilding(buildingId));
+            ResourceValues.addCoins(cost - 1 - ResourceValues.getCoins());
+            Assert.IsFalse(runner.TryBuyArea(buildingId), "One Coin short.");
+            Assert.AreEqual(cost - 1, ResourceValues.getCoins());
+            Assert.AreEqual(AreaState.Unlocked, runner.GetAreaState(buildingId));
+
+            ResourceValues.addCoins(1);
+            int resortValue = ResourceValues.getResortValue();
+            var purchased = new List<string>();
+            runner.BuildingPurchased += purchased.Add;
+
+            Assert.IsTrue(runner.TryBuyArea(buildingId));
+
+            Assert.AreEqual(0, ResourceValues.getCoins(), "The area costs exactly its price.");
+            Assert.AreEqual(resortValue + resortValueGain, ResourceValues.getResortValue());
             Assert.AreEqual(AreaState.Purchased, runner.GetAreaState(buildingId));
+            CollectionAssert.AreEqual(new[] { buildingId }, purchased);
             Assert.IsTrue(runner.HasWorker(buildingId), $"{buildingId} should come with its own Worker (FR-12).");
+            ResourceValues.addCoins(cost);
+            Assert.IsFalse(runner.TryBuyArea(buildingId), "An area is bought only once.");
+            Assert.AreEqual(cost, ResourceValues.getCoins());
 
             List<WaveForecastRow> rows = runner.GetNextWaveForecast().Rows.Where(row => row.Need == need).ToList();
             Assert.AreEqual(1, rows.Count, $"{need} is missing in the forecast of wave {nextWaveId}.");
@@ -83,6 +103,28 @@ namespace ResortEmpire
             PlayWave(runner);
 
             Assert.AreEqual(Units(nextWaveId, StartingNeeds.Append(need).ToArray()), runner.LastWaveResult.TotalUnits);
+        }
+
+        [Test]
+        public void AreaCannotBeBoughtWhileLockedOrDuringAWave()
+        {
+            SimulationRunner runner = CreateRunner();
+            ResourceValues.addCoins(100000);
+            int coins = ResourceValues.getCoins();
+
+            Assert.IsFalse(runner.TryBuyArea("Pool"), "Pool is locked until its unlock wave.");
+
+            int unlockWave = UtilConfig.getBuildingUnlockWave("Pool");
+            for (int wave = 1; wave <= unlockWave; wave++)
+                PlayWave(runner);
+            Assert.AreEqual(AreaState.Unlocked, runner.GetAreaState("Pool"));
+
+            runner.StartNextWave();
+            Assert.AreEqual(GameState.WaveInProgress, runner.CurrentState);
+            Assert.IsFalse(runner.TryBuyArea("Pool"), "An area is bought only between waves (FR-30).");
+
+            Assert.AreEqual(coins, ResourceValues.getCoins());
+            Assert.AreEqual(AreaState.Unlocked, runner.GetAreaState("Pool"));
         }
 
         [Test]
