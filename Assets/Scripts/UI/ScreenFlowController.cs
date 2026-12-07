@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using ResortEmpire;
 using UnityEngine;
+using System;
 
 public sealed class ScreenFlowController : MonoBehaviour
 {
@@ -15,6 +16,7 @@ public sealed class ScreenFlowController : MonoBehaviour
     private bool postWaveFlowActive;
     private bool waitingForUpgradeScreen;
     private bool waitingForAreaScreen;
+    public event Action PostWaveFlowFinished;
 
     private void OnEnable()
     {
@@ -136,10 +138,13 @@ public sealed class ScreenFlowController : MonoBehaviour
 
     private void FinishPostWaveFlow()
     {
+        bool flowWasActive = postWaveFlowActive;
+
         postWaveFlowActive = false;
         waitingForUpgradeScreen = false;
         waitingForAreaScreen = false;
 
-        // S1 je pod týmito obsahovými panelmi; po ich zatvorení sa znovu ukáže.
+        if (flowWasActive)
+            PostWaveFlowFinished?.Invoke();
     }
 }
