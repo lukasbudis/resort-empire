@@ -164,8 +164,8 @@ namespace ResortEmpire
         [TestCase(10000, true, 0)]
         public void S5AllowsUpgradeNowOnlyWithEnoughCoins(int coins, bool canConfirm, int missingCoins)
         {
-            UpgradeSuggestionScreenData data =
-                UpgradeSuggestionPresenter.Build(SuggestionForRestaurant(), NeedType.Food, 500, 100, coins);
+            UpgradeSuggestionScreenData data = UpgradeSuggestionPresenter.Build(
+                SuggestionForRestaurant(), NeedType.Food, 500, 100, coins, awaitingWave: true);
 
             Assert.AreEqual(canConfirm, data.CanConfirm);
             Assert.AreEqual(missingCoins, data.MissingCoins);
@@ -177,6 +177,16 @@ namespace ResortEmpire
             Assert.AreEqual(4, data.TargetCapacity);
             Assert.AreEqual(500, data.Cost);
             Assert.AreEqual(100, data.ResortValueGain);
+        }
+
+        [Test]
+        public void S5DisablesUpgradeNowOutsideAwaitingWave()
+        {
+            UpgradeSuggestionScreenData data = UpgradeSuggestionPresenter.Build(
+                SuggestionForRestaurant(), NeedType.Food, 500, 100, 10000, awaitingWave: false);
+
+            Assert.IsFalse(data.CanConfirm);
+            Assert.AreEqual(0, data.MissingCoins);
         }
 
         [TestCase(NeedType.Rooms, "Rooms")]
@@ -194,11 +204,11 @@ namespace ResortEmpire
         {
             BuildingUpgradeSuggestion suggestion = SuggestionForRestaurant();
             Assert.Throws<ArgumentNullException>(() =>
-                UpgradeSuggestionPresenter.Build(null, NeedType.Food, 500, 100, 500));
+                UpgradeSuggestionPresenter.Build(null, NeedType.Food, 500, 100, 500, true));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                UpgradeSuggestionPresenter.Build(suggestion, NeedType.Food, -1, 100, 500));
+                UpgradeSuggestionPresenter.Build(suggestion, NeedType.Food, -1, 100, 500, true));
             Assert.Throws<ArgumentOutOfRangeException>(() =>
-                UpgradeSuggestionPresenter.Build(suggestion, NeedType.Food, 500, -1, 500));
+                UpgradeSuggestionPresenter.Build(suggestion, NeedType.Food, 500, -1, 500, true));
         }
 
         // A real suggestion after a wave with a Food bottleneck, as in BuildingUpgradeSuggestionTests.

@@ -6,7 +6,8 @@
         "UnityEditor.TestRunner",
         "ResortEmpire.Simulation",
         "ResortEmpire.Utils",
-        "Unity.TextMeshPro"
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
     ],
     "includePlatforms": [
         "Editor"

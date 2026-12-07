@@ -113,9 +113,10 @@ namespace ResortEmpire
             if (gameCycle.TryIncreaseBuildingCapacity(buildingId))
                 return true;
 
-            // Not reachable after CanIncreaseBuildingCapacity; return the Coins if it ever happens.
+            // Not reachable after CanIncreaseBuildingCapacity (same rules, one thread). If it ever
+            // happens, the Coins are returned; Resort Value never decreases (SCRUM-158), so its gain stays.
             ResourceValues.addCoins(cost);
-            Debug.LogError($"Vylepsenie budovy '{buildingId}' sa nepodarilo, Coins boli vratene.", this);
+            Debug.LogError($"Vylepsenie budovy '{buildingId}' sa nepodarilo; Coins boli vratene, Resort Value nie.", this);
             return false;
         }
 

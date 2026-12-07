@@ -14,12 +14,12 @@ namespace ResortEmpire
         public int Cost { get; }
         public int ResortValueGain { get; }
 
-        // Upgrade Now is enabled only with enough Coins (SCRUM-86, SCRUM-165).
+        // Upgrade Now is enabled only before a wave and with enough Coins (SCRUM-86, SCRUM-165).
         public bool CanConfirm { get; }
         public int MissingCoins { get; }
 
         internal UpgradeSuggestionScreenData(string buildingId, string needTitle, int currentLevel, int targetLevel,
-            int currentCapacity, int targetCapacity, int cost, int resortValueGain, int missingCoins)
+            int currentCapacity, int targetCapacity, int cost, int resortValueGain, int missingCoins, bool awaitingWave)
         {
             BuildingId = buildingId;
             NeedTitle = needTitle;
@@ -30,16 +30,17 @@ namespace ResortEmpire
             Cost = cost;
             ResortValueGain = resortValueGain;
             MissingCoins = missingCoins;
-            CanConfirm = missingCoins == 0;
+            CanConfirm = missingCoins == 0 && awaitingWave;
         }
     }
 
     public static class UpgradeSuggestionPresenter
     {
         // suggestion = SimulationRunner.GetUpgradeSuggestion(), need = need of the suggested building,
-        // cost and resortValueGain = SimulationRunner.TryGetUpgradePrice(), coins = current Coins.
+        // cost and resortValueGain = SimulationRunner.TryGetUpgradePrice(), coins = current Coins,
+        // awaitingWave = the game is in AWAITING_WAVE, the only state that allows upgrades.
         public static UpgradeSuggestionScreenData Build(BuildingUpgradeSuggestion suggestion, NeedType need,
-            int cost, int resortValueGain, int coins)
+            int cost, int resortValueGain, int coins, bool awaitingWave)
         {
             if (suggestion == null)
                 throw new ArgumentNullException(nameof(suggestion));
@@ -59,7 +60,8 @@ namespace ResortEmpire
                 suggestion.TargetCapacity,
                 cost,
                 resortValueGain,
-                Math.Max(0, cost - coins));
+                Math.Max(0, cost - coins),
+                awaitingWave);
         }
 
         // Same titles as the needs on S2.
