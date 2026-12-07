@@ -84,4 +84,15 @@ public class BuildingSeatsLabel : MonoBehaviour
         if (!runner.TryIncreaseBuildingCapacity(buildingId))
             Debug.Log($"Budovu {buildingId} sa nepodarilo vylepšiť (max level, beží vlna alebo je zamknutá).", this);
     }
+
+    // Len simulačná časť kúpy (bez ceny); UI kúpy rieši SCRUM-160.
+    [ContextMenu("Test: kúpiť budovu")]
+    private void TestPurchase()
+    {
+        if (runner == null)
+            return;
+
+        if (!runner.TryAddPurchasedBuilding(buildingId))
+            Debug.Log($"Budovu {buildingId} sa nepodarilo kúpiť (už je kúpená, beží vlna alebo oblasť nie je dostupná).", this);
+    }
 }
