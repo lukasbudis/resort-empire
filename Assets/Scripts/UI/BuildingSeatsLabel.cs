@@ -86,12 +86,14 @@ public class BuildingSeatsLabel : MonoBehaviour
     }
 
     // Len simulačná časť kúpy (bez ceny); UI kúpy rieši SCRUM-160.
+    // Kúpa vyžaduje sprístupnenú oblasť, preto ju najprv sprístupní (ak ešte nie je).
     [ContextMenu("Test: kúpiť budovu")]
     private void TestPurchase()
     {
         if (runner == null)
             return;
 
+        runner.UnlockAreaDebug(buildingId);
         if (!runner.TryAddPurchasedBuilding(buildingId))
             Debug.Log($"Budovu {buildingId} sa nepodarilo kúpiť (už je kúpená, beží vlna alebo oblasť nie je dostupná).", this);
     }

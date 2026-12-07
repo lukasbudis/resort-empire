@@ -118,6 +118,9 @@ namespace ResortEmpire
             var events = new List<(string id, int capacity)>();
             cycle.BuildingCapacityChanged += (id, capacity) => events.Add((id, capacity));
 
+            // Zamknutu oblast kupit nejde a udalost nepride.
+            Assert.IsFalse(cycle.TryAddPurchasedBuilding("Pool"));
+            cycle.UnlockAreaDebug("Pool");
             Assert.IsTrue(cycle.TryAddPurchasedBuilding("Pool"));
             Assert.IsFalse(cycle.TryAddPurchasedBuilding("Pool"));
             Assert.IsFalse(cycle.TryAddPurchasedBuilding("BeachBar"));
