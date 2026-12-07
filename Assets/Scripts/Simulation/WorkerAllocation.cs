@@ -7,6 +7,7 @@ namespace ResortEmpire
     // Rozmiestnenie patri simulacii, nie povodnej konfiguracii ani scene.
     public sealed class WorkerAllocation
     {
+        private readonly int maxWorkers;
         private readonly Dictionary<string, BuildingService> services = new(StringComparer.Ordinal);
         private readonly Dictionary<string, string> assignments = new(StringComparer.Ordinal);
         private readonly float unstaffedPerformanceMultiplier;
@@ -14,12 +15,22 @@ namespace ResortEmpire
         // Zivy pohlad iba na citanie: kluc je dostupna budova, hodnota Worker ID alebo null.
         public IReadOnlyDictionary<string, string> Assignments { get; }
         public event Action<string, string, string> WorkerMoved;
+    
+        
 
         public WorkerAllocation(
             IReadOnlyDictionary<string, BuildingService> buildingServices,
             IEnumerable<global::WorkerInitialState> initialWorkers,
-            float unstaffedPerformanceMultiplier)
+            float unstaffedPerformanceMultiplier,
+            int maxWorkers = int.MaxValue)
         {
+            if (maxWorkers <= 0)
+                throw new ArgumentOutOfRangeException(nameof(maxWorkers));
+
+            this.maxWorkers = maxWorkers;
+
+
+
             if (buildingServices == null) throw new ArgumentNullException(nameof(buildingServices));
             if (initialWorkers == null) throw new ArgumentNullException(nameof(initialWorkers));
             if (float.IsNaN(unstaffedPerformanceMultiplier) || float.IsInfinity(unstaffedPerformanceMultiplier) ||
@@ -45,6 +56,10 @@ namespace ResortEmpire
                     throw new ArgumentException("Neplatne alebo duplicitne rozmiestnenie Workerov.", nameof(initialWorkers));
                 assignments[worker.buildingId] = worker.id;
             }
+            if (workerIds.Count > this.maxWorkers)
+                throw new ArgumentException(
+                    "Počet Workerov prekračuje maxWorkers.",
+                    nameof(initialWorkers));
 
             // V tejto kapitole je presne jedna dostupna budova bez Workera (FR-11).
             if (services.Count == 0 || workerIds.Count != services.Count - 1)
@@ -59,7 +74,7 @@ namespace ResortEmpire
         public bool HasWorker(string buildingId) =>
             buildingId != null && assignments.TryGetValue(buildingId, out var workerId) && workerId != null;
 
-        internal bool TryAddStaffedBuilding(string buildingId, BuildingService service)
+        /*internal bool TryAddStaffedBuilding(string buildingId, BuildingService service)
         {
             if (string.IsNullOrWhiteSpace(buildingId) || service == null ||
                 services.ContainsKey(buildingId) || services.ContainsValue(service))
@@ -77,7 +92,7 @@ namespace ResortEmpire
             services.Add(buildingId, service);
             assignments.Add(buildingId, workerId);
             return true;
-        }
+        }*/
 
         public string GetWorkerId(string buildingId)
         {
@@ -113,6 +128,52 @@ namespace ResortEmpire
             // UI dostane udalost az ked su oba vykony aj obe priradenia aktualne.
             WorkerMoved?.Invoke(workerId, fromBuildingId, toBuildingId);
             return true;
+        }
+        public bool CanAddStaffedBuilding(string buildingId, BuildingService service)
+        {
+            if (string.IsNullOrWhiteSpace(buildingId) ||
+                service == null ||
+                assignments.ContainsKey(buildingId) ||
+                services.ContainsValue(service))
+            {
+                return false;
+            }
+
+            int workerCount = 0;
+            foreach (string workerId in assignments.Values)
+            {
+                if (workerId != null)
+                    workerCount++;
+            }
+
+            return workerCount < maxWorkers && FindNextWorkerId() != null;
+        }
+
+        public bool TryAddStaffedBuilding(string buildingId, BuildingService service)
+        {
+            if (!CanAddStaffedBuilding(buildingId, service))
+                return false;
+
+            string workerId = FindNextWorkerId();
+
+            services.Add(buildingId, service);
+            assignments.Add(buildingId, workerId);
+            service.SetPerformanceMultiplier(1f);
+
+            return true;
+        }
+
+        private string FindNextWorkerId()
+        {
+            for (int number = 1; number <= maxWorkers; number++)
+            {
+                string candidate = $"Worker{number}";
+
+                if (!assignments.ContainsValue(candidate))
+                    return candidate;
+            }
+
+            return null;
         }
     }
 }

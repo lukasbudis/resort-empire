@@ -211,18 +211,35 @@ namespace ResortEmpire
         // Nakup uz overil podmienky oblasti a cenu. Tu sa meni len simulacia.
         public bool TryAddPurchasedBuilding(string buildingId)
         {
-            if (CurrentState != GameState.AwaitingWave || string.IsNullOrWhiteSpace(buildingId) ||
-                GetAreaState(buildingId) != AreaState.Unlocked ||
-                availableBuildingIds.Contains(buildingId) || !buildingNeeds.TryGetValue(buildingId, out var need) ||
-                !simulation.TryAddPurchasedBuilding(buildingId, need))
+            if (!CanAddPurchasedBuilding(buildingId))
+                return false;
+
+            NeedType need = buildingNeeds[buildingId];
+
+            if (!simulation.TryAddPurchasedBuilding(buildingId, need))
                 return false;
 
             availableBuildingIds.Add(buildingId);
             areaStates[buildingId] = AreaState.Purchased;
             areaOfferStates[buildingId] = AreaOfferState.None;
+
             if (TryGetBuildingSeats(buildingId, out _, out int capacity))
                 BuildingCapacityChanged?.Invoke(buildingId, capacity);
+
             return true;
+        }
+        public bool CanAddPurchasedBuilding(string buildingId)
+{
+            if (CurrentState != GameState.AwaitingWave ||
+                string.IsNullOrWhiteSpace(buildingId) ||
+                GetAreaState(buildingId) != AreaState.Unlocked ||
+                availableBuildingIds.Contains(buildingId) ||
+                !buildingNeeds.TryGetValue(buildingId, out NeedType need))
+            {
+                return false;
+            }
+
+            return simulation.CanAddPurchasedBuilding(buildingId, need);
         }
 
         private static int GetDemand(global::NeedsConfig needs, NeedType need)
