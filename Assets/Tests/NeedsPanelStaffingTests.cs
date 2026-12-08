@@ -79,6 +79,67 @@ public class NeedsPanelStaffingTests
     }
 
     [Test]
+    public void BackgroundCallbackKeepsS2AndS3OpenAndRestoresWorkerSelection()
+    {
+        runner.StartNextWave();
+        Row("Drinks").GetComponent<Button>().onClick.Invoke();
+        var reception = allocation.GetComponentsInChildren<TMP_Text>()
+            .Single(label => label.name == "NameText" && label.text == "Reception").transform.parent;
+        var select = reception.GetComponentInChildren<Button>();
+        Assert.IsTrue(select.interactable);
+        runner.SendMessage("OnApplicationPause", true);
+        Assert.AreEqual(GameState.WavePaused, runner.CurrentState);
+        Assert.AreEqual(1, runner.GetNeedsPanelData().WaveId);
+        AssertStaffing("Drinks", "EMPTY");
+        Assert.IsTrue(allocation.gameObject.activeInHierarchy);
+        Assert.IsFalse(select.interactable);
+        Assert.IsFalse(runner.CanMoveWorker("Reception", "BeachBar"));
+        Assert.IsFalse(runner.TryMoveWorker("Reception", "BeachBar"));
+        select.onClick.Invoke(); // Even a queued click must not move or dismiss S3.
+        Assert.IsTrue(allocation.gameObject.activeInHierarchy);
+        Assert.IsTrue(runner.HasWorker("Reception"));
+
+        runner.SendMessage("OnApplicationPause", false);
+        Assert.AreEqual(GameState.WaveInProgress, runner.CurrentState);
+        Assert.IsTrue(allocation.gameObject.activeInHierarchy);
+        Assert.IsTrue(select.isActiveAndEnabled && select.interactable);
+        select.onClick.Invoke();
+        Assert.IsFalse(allocation.gameObject.activeInHierarchy);
+        AssertStaffing("Drinks", "STAFFED");
+    }
+
+    [UnityTest]
+    public IEnumerator EditorToggleFreezesGuestMessageAndTicksUntilAfterResumeFrame()
+    {
+        runner.StartNextWave();
+        var bubble = panel.GetComponentsInChildren<MonoBehaviour>()
+            .Single(component => component.GetType().Name == "GuestMessageBubble");
+        var feed = (GuestMessageFeed)bubble.GetType()
+            .GetField("feed", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+            .GetValue(bubble);
+        feed.OnNeedStateChanged(NeedType.Food, NeedState.Bottleneck);
+        var message = feed.Current;
+        float remaining = feed.RemainingSeconds;
+        int ticks = 0;
+        runner.Ticked += () => ticks++;
+        runner.SendMessage("ToggleBackgroundPause");
+        Assert.AreEqual(GameState.WavePaused, runner.CurrentState);
+        yield return null;
+        yield return null;
+        Assert.AreEqual(message, feed.Current);
+        Assert.AreEqual(remaining, feed.RemainingSeconds);
+        Assert.AreEqual(0, ticks);
+        runner.SendMessage("ToggleBackgroundPause");
+        Assert.IsFalse(runner.CanAdvanceWaveTime);
+        Assert.AreEqual(remaining, feed.RemainingSeconds);
+        float deadline = Time.realtimeSinceStartup + 5f;
+        while (ticks == 0 && Time.realtimeSinceStartup < deadline)
+            yield return null;
+        Assert.Greater(ticks, 0);
+        Assert.Less(feed.RemainingSeconds, remaining);
+    }
+
+    [Test]
     public void FirstRenderIncludesPurchasedBuildingsAndMovesMadeBeforeTheWave()
     {
         Assert.IsTrue(runner.UnlockAreaDebug("Pool"));

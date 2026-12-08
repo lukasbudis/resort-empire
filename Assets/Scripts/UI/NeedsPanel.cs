@@ -84,7 +84,7 @@ public class NeedsPanel : MonoBehaviour
 
     private void OnGameStateChanged(GameState state)
     {
-        bool waveActive = state == GameState.WaveInProgress;
+        bool waveActive = state.HasActiveWave();
 
         if (content != null)
             content.SetActive(waveActive);
