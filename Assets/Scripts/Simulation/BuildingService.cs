@@ -28,6 +28,7 @@ namespace ResortEmpire
         public int ActiveCount { get; private set; }
         public bool IsEmpty => WaitingCount == 0 && ActiveCount == 0;
         public float PerformanceMultiplier { get; private set; }
+        public float BoostMultiplier { get; private set; } = 1f;
 
         // Rychlost zodpoveda skutocnej obsluhe zaokruhlenej na cele tiky (FR-09).
         public double ServiceRatePerTick => Capacity / serviceTicks;
@@ -80,9 +81,19 @@ namespace ResortEmpire
         // Setter neposuva simulacny cas; novy vykon sa pouzije v nasledujucom Step.
         public void SetPerformanceMultiplier(float performanceMultiplier)
         {
-            double newServiceTicks = CalculateServiceTicks(serviceSeconds, performanceMultiplier);
+            double newServiceTicks = CalculateServiceTicks(serviceSeconds, performanceMultiplier, BoostMultiplier);
             PerformanceMultiplier = performanceMultiplier;
             serviceTicks = newServiceTicks;
+        }
+
+        // FR-39: boost patri budove, vykon Workera sa moze pocas neho zmenit.
+        public void SetBoostMultiplier(float boostMultiplier)
+        {
+            if (!float.IsFinite(boostMultiplier) || boostMultiplier < 1f)
+                throw new ArgumentOutOfRangeException(nameof(boostMultiplier));
+
+            serviceTicks = CalculateServiceTicks(serviceSeconds, PerformanceMultiplier, boostMultiplier);
+            BoostMultiplier = boostMultiplier;
         }
 
         public void AddArrivals(int count) => AddArrivalsAtTick(count, ElapsedTicks);
@@ -153,13 +164,13 @@ namespace ResortEmpire
         // Zachovava povodne verejne rozhranie pouzivane GameSimulation.
         public void UpdateFastMode(float serviceSeconds, float performanceMultiplier = 1f)
         {
-            double newServiceTicks = CalculateServiceTicks(serviceSeconds, performanceMultiplier);
+            double newServiceTicks = CalculateServiceTicks(serviceSeconds, performanceMultiplier, BoostMultiplier);
             this.serviceSeconds = serviceSeconds;
             PerformanceMultiplier = performanceMultiplier;
             serviceTicks = newServiceTicks;
         }
 
-        private static double CalculateServiceTicks(float serviceSeconds, float performanceMultiplier)
+        private static double CalculateServiceTicks(float serviceSeconds, float performanceMultiplier, float boostMultiplier = 1f)
         {
             if (float.IsNaN(serviceSeconds) || float.IsInfinity(serviceSeconds) || serviceSeconds <= 0f)
                 throw new ArgumentOutOfRangeException(nameof(serviceSeconds));
@@ -169,7 +180,7 @@ namespace ResortEmpire
             // Tolerancia odstrani iba sum floatov na hranici celeho tiku (SCRUM-115).
             // Double zabrani preteceniu pri velmi pomalej, ale kladnej obsluhe.
             return Math.Max(1.0, Math.Ceiling(
-                (double)serviceSeconds / (TickSeconds * (double)performanceMultiplier) - 1e-6));
+                (double)serviceSeconds / (TickSeconds * (double)performanceMultiplier * boostMultiplier) - 1e-6));
         }
     }
 }

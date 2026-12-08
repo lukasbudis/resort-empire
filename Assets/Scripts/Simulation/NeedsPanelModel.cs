@@ -18,6 +18,7 @@ namespace ResortEmpire
         public int Served { get; }
         public int Total { get; }
         public NeedRowStatus Status { get; }
+        public float BoostRemainingSeconds { get; }
 
         // Ocean View is the premium need (Bungalows, DICTIONARY).
         public bool IsPremium => Need == NeedType.OceanView;
@@ -27,7 +28,8 @@ namespace ResortEmpire
             ? 0f
             : Math.Min(1f, Math.Max(0f, Served / (float)Total));
 
-        public NeedRowData(NeedType need, int served, int total, NeedRowStatus status)
+        public NeedRowData(NeedType need, int served, int total, NeedRowStatus status,
+            float boostRemainingSeconds = 0f)
         {
             if (served < 0)
                 throw new ArgumentOutOfRangeException(nameof(served));
@@ -39,6 +41,7 @@ namespace ResortEmpire
             Served = served;
             Total = total;
             Status = status;
+            BoostRemainingSeconds = boostRemainingSeconds;
         }
     }
 
@@ -77,7 +80,8 @@ namespace ResortEmpire
             int waveId,
             IReadOnlyDictionary<NeedType, int> demand,
             IReadOnlyDictionary<NeedType, int> served,
-            IReadOnlyDictionary<NeedType, NeedState> states)
+            IReadOnlyDictionary<NeedType, NeedState> states,
+            Func<NeedType, float> getBoostRemainingSeconds = null)
         {
             if (demand == null)
                 throw new ArgumentNullException(nameof(demand));
@@ -101,7 +105,8 @@ namespace ResortEmpire
                     ? value
                     : NeedState.Ok;
 
-                rows.Add(new NeedRowData(need, servedCount, total, ToStatus(state)));
+                rows.Add(new NeedRowData(need, servedCount, total, ToStatus(state),
+                    getBoostRemainingSeconds?.Invoke(need) ?? 0f));
             }
 
             if (rows.Count != demand.Count)
