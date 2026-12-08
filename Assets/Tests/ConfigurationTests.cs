@@ -96,7 +96,7 @@ namespace ResortEmpire
             UtilConfig.loadConfig();
 
             int coins = UtilConfig.getCoins();
-            int energy = UtilConfig.getCurrentEnergy();
+            int energy = UtilConfig.getInitialEnergy();
             int workersCount =  UtilConfig.getWorkersCount();
             var workers = UtilConfig.getWorkers();
             int buildingsCount =  UtilConfig.getBuildingCount();

@@ -7,8 +7,21 @@
         "bottleneckThreshold": 4
     },
     "resourceConfig": {
-        "coins": 500,
-        "currentEnergy": 32
+        "coins": 500
+    },
+    "energy_settings": {
+        "initial_energy": 0,
+        "speed_up_cost": 3,
+        "boost_speed_multiplier": 2.0,
+        "boost_duration": 15.0,
+        "wave_rewards": [
+            { "rating": 1, "energy": 0 },
+            { "rating": 2, "energy": 1 },
+            { "rating": 3, "energy": 2 },
+            { "rating": 4, "energy": 3 },
+            { "rating": 5, "energy": 5 },
+            { "rating": 6, "energy": 5 }
+        ]
     },
     "buildings": [
         {

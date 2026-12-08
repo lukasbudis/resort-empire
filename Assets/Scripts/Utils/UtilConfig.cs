@@ -67,6 +67,11 @@ public static class UtilConfig
             throw new ArgumentException("Configuration requires needStateConfig.");
         config.needStateConfig.Validate();
 
+        // Sekcia je voliteľná: bez nej platia predvolené hodnoty z EnergySettingsConfig.
+        if (config.energy_settings == null)
+            config.energy_settings = new EnergySettingsConfig();
+        config.energy_settings.Validate();
+
         if (config.buildings != null)
         {
             foreach (var building in config.buildings)
@@ -82,12 +87,59 @@ public static class UtilConfig
             throw new ArgumentException("Configuration requires data.");
         return config;
     }
-    public static int getCurrentEnergy()
+    public static int getInitialEnergy()
     {
-        if (data == null) {
+        if (data == null || data.energy_settings == null) {
             return -1;
         }
-        return data.resourceConfig.currentEnergy;
+        return data.energy_settings.initial_energy;
+    }
+
+    public static int getSpeedUpCost()
+    {
+        if (data == null || data.energy_settings == null) {
+            return -1;
+        }
+        return data.energy_settings.speed_up_cost;
+    }
+
+    public static float getBoostSpeedMultiplier()
+    {
+        if (data == null || data.energy_settings == null) {
+            return -1f;
+        }
+        return data.energy_settings.boost_speed_multiplier;
+    }
+
+    public static float getBoostDuration()
+    {
+        if (data == null || data.energy_settings == null) { // Data musia byt nacitane aj pri fastMode
+            return -1f;
+        }
+        if (fastMode && fastModeData != null && fastModeData.energy_settings != null &&
+            fastModeData.energy_settings.boost_duration > 0f)
+        {
+            return fastModeData.energy_settings.boost_duration;
+        }
+        return data.energy_settings.boost_duration;
+    }
+
+    // FR-40: zisk Energy za vlnu podľa ratingu; rating bez záznamu v configu dá 0.
+    public static int getEnergyRewardByRating(int rating)
+    {
+        if (data == null || data.energy_settings == null || data.energy_settings.wave_rewards == null)
+        {
+            return 0;
+        }
+
+        foreach (var reward in data.energy_settings.wave_rewards)
+        {
+            if (reward != null && reward.rating == rating)
+            {
+                return reward.energy;
+            }
+        }
+        return 0;
     }
 
     public static int getCoins()

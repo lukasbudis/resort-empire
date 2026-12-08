@@ -60,6 +60,17 @@ public static class RewardUtil
         return getRewardCoinsByUnits(allUnits, satisfactionScore);
     }
 
+    // FR-40: Energy za dokončenú vlnu podľa ratingu.
+    public static int getRewardEnergy(int satisfactionScore)
+    {
+        int rating = UtilConfig.getWaveRating(satisfactionScore);
+        if (rating == -1)
+        {
+            return 0;
+        }
+        return UtilConfig.getEnergyRewardByRating(rating);
+    }
+
     public static void rewardCoinsByUnits(int waveUnits, int satisfactionScore)
     {
         int coins = getRewardCoinsByUnits(waveUnits, satisfactionScore);

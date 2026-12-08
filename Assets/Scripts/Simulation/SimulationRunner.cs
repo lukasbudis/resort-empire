@@ -309,6 +309,7 @@ namespace ResortEmpire
                 servedUnits,
                 totalUnits,
                 RewardUtil.getRewardCoinsByUnits(totalUnits, satisfaction),
+                RewardUtil.getRewardEnergy(satisfaction),
                 simulation.GetWaveSummary());
 
             waveRewardClaimed = false;
@@ -412,6 +413,7 @@ namespace ResortEmpire
 
             waveRewardClaimed = true;
             ResourceValues.addCoins(LastWaveResult.CoinsReward);
+            ResourceValues.addEnergy(LastWaveResult.EnergyReward);
             return true;
         }
 

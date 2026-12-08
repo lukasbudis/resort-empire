@@ -26,5 +26,9 @@
         "wave_timer": 9,
         "patience_grace": 1.0,
         "patience_floor_after": 3.0
+    },
+
+    "energy_settings": {
+        "boost_duration": 1.5
     }
 }

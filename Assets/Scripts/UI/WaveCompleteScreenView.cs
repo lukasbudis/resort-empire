@@ -13,6 +13,7 @@ public class WaveCompleteScreenView : MonoBehaviour
     [SerializeField] private TMP_Text satisfactionText;
     [SerializeField] private TMP_Text servedUnitsText;
     [SerializeField] private TMP_Text coinsText;
+    [SerializeField] private TMP_Text energyText;
     [SerializeField] private TMP_Text wentWellText;
     [SerializeField] private TMP_Text needsImprovementText;
     [SerializeField] private GameObject[] stars;
@@ -64,6 +65,9 @@ public class WaveCompleteScreenView : MonoBehaviour
 
         if (coinsText != null)
             coinsText.SetText($"+{result.CoinsReward} Coins");
+
+        if (energyText != null)
+            energyText.SetText($"+{result.EnergyReward} Energy");
 
         if (wentWellText != null)
         {

@@ -23,8 +23,6 @@ public class HudController : MonoBehaviour
             return;
         }
 
-        energyText.GetComponent<TMP_Text>().SetText(UtilConfig.getCurrentEnergy().ToString());
-
          if (workerPlacement == null)
         {
             Debug.LogError("WorkerPlacement nie je priradený v Inspectore.");
@@ -44,14 +42,17 @@ public class HudController : MonoBehaviour
     {
         ResourceValues.OnCoinsChanged += UpdateCoinsDisplay;
         ResourceValues.OnResortValueChanged += UpdateResortValueDisplay;
+        ResourceValues.OnEnergyChanged += UpdateEnergyDisplay;
         UpdateCoinsDisplay(ResourceValues.getCoins());
         UpdateResortValueDisplay(ResourceValues.getResortValue());
+        UpdateEnergyDisplay(ResourceValues.getEnergy());
     }
 
     private void OnDisable()
     {
         ResourceValues.OnCoinsChanged -= UpdateCoinsDisplay;
         ResourceValues.OnResortValueChanged -= UpdateResortValueDisplay;
+        ResourceValues.OnEnergyChanged -= UpdateEnergyDisplay;
     }
 
     public void FastModeButtonOnClick()
@@ -91,6 +92,13 @@ public class HudController : MonoBehaviour
     private void UpdateCoinsDisplay(int newCoinsAmount)
     {
         coinsText.GetComponent<TMP_Text>().SetText(newCoinsAmount.ToString());
+    }
+    private void UpdateEnergyDisplay(int newEnergy)
+    {
+        if (energyText != null)
+        {
+            energyText.GetComponent<TMP_Text>().SetText(newEnergy.ToString());
+        }
     }
     private void UpdateResortValueDisplay(int newResortValue)
     {

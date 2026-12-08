@@ -4,15 +4,51 @@ public static class ResourceValues
 {
     private static int currentCoins = 0;
     private static int resortValue = 0;
+    private static int currentEnergy = 0;
     public static event Action<int> OnCoinsChanged;
     public static event Action<int> OnResortValueChanged;
+    public static event Action<int> OnEnergyChanged;
 
     public static void loadFromConfig()
     {
         currentCoins = UtilConfig.getCoins();
         resortValue = 0;
+        currentEnergy = Math.Max(0, UtilConfig.getInitialEnergy());
         OnCoinsChanged?.Invoke(currentCoins);
         OnResortValueChanged?.Invoke(resortValue);
+        OnEnergyChanged?.Invoke(currentEnergy);
+    }
+
+    // FR-41: Energy nemá strop a nikdy neklesne pod nulu.
+    public static int getEnergy()
+    {
+        return currentEnergy;
+    }
+
+    public static void addEnergy(int energy)
+    {
+        if (energy <= 0)
+        {
+            return;
+        }
+        currentEnergy = currentEnergy + energy;
+        OnEnergyChanged?.Invoke(currentEnergy);
+    }
+
+    public static bool canSubtractsEnergy(int energy)
+    {
+        return energy >= 0 && currentEnergy >= energy;
+    }
+
+    public static bool subtractsEnergy(int energy)
+    {
+        if (!canSubtractsEnergy(energy))
+        {
+            return false;
+        }
+        currentEnergy = currentEnergy - energy;
+        OnEnergyChanged?.Invoke(currentEnergy);
+        return true;
     }
 
     public static int getCoins()

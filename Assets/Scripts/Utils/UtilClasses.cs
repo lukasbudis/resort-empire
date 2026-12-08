@@ -52,11 +52,71 @@ public class NeedStateConfig
 public class ResourceConfig
 {
     public int coins;
-    public int currentEnergy;
 
     public override string ToString()
     {
-        return $"ResourceConfig [coins: {coins}, currentEnergy: {currentEnergy}]";
+        return $"ResourceConfig [coins: {coins}]";
+    }
+}
+
+[Serializable]
+public class EnergyRewardConfig
+{
+    public int rating;
+    public int energy;
+}
+
+// FR-38 až FR-41: Energy a Speed Up boost.
+// JsonUtility pri chýbajúcej sekcii vytvorí inštanciu s týmito predvolenými hodnotami,
+// takže minimálny JSON bez energy_settings ostáva platný.
+[Serializable]
+public class EnergySettingsConfig
+{
+    public int initial_energy = 0;
+    public int speed_up_cost = 3;
+    // 2 = obsluha je 2× rýchlejšia, čiže čas obsluhy je polovičný (FR-39).
+    public float boost_speed_multiplier = 2f;
+    public float boost_duration = 15f;
+    public EnergyRewardConfig[] wave_rewards;
+
+    public void Validate()
+    {
+        if (initial_energy < 0)
+            throw new ArgumentOutOfRangeException(nameof(initial_energy),
+                "energy_settings.initial_energy cannot be negative.");
+        if (speed_up_cost < 0)
+            throw new ArgumentOutOfRangeException(nameof(speed_up_cost),
+                "energy_settings.speed_up_cost cannot be negative.");
+        if (float.IsNaN(boost_speed_multiplier) || float.IsInfinity(boost_speed_multiplier) ||
+            boost_speed_multiplier < 1f)
+            throw new ArgumentOutOfRangeException(nameof(boost_speed_multiplier),
+                "energy_settings.boost_speed_multiplier must be at least 1.");
+        if (float.IsNaN(boost_duration) || float.IsInfinity(boost_duration) || boost_duration <= 0f)
+            throw new ArgumentOutOfRangeException(nameof(boost_duration),
+                "energy_settings.boost_duration must be greater than zero.");
+
+        if (wave_rewards == null)
+            return;
+
+        for (int i = 0; i < wave_rewards.Length; i++)
+        {
+            var reward = wave_rewards[i];
+            if (reward == null)
+                continue;
+            if (reward.energy < 0)
+                throw new ArgumentException($"energy_settings.wave_rewards rating {reward.rating} energy cannot be negative.");
+            for (int j = 0; j < i; j++)
+            {
+                if (wave_rewards[j] != null && wave_rewards[j].rating == reward.rating)
+                    throw new ArgumentException($"energy_settings.wave_rewards rating {reward.rating} is defined twice.");
+            }
+        }
+    }
+
+    public override string ToString()
+    {
+        return $"EnergySettingsConfig [initial_energy: {initial_energy}, speed_up_cost: {speed_up_cost}, " +
+            $"boost_speed_multiplier: {boost_speed_multiplier}, boost_duration: {boost_duration}]";
     }
 }
 
@@ -159,13 +219,14 @@ public class MainConfig
     public WorkerConfig workerConfig;
     public NeedStateConfig needStateConfig;
     public ResourceConfig resourceConfig;
+    public EnergySettingsConfig energy_settings;
     public BuildingsConfig[] buildings;
     public WorkerInitialState[] workers;
     public WaveSettingsConfig wave_settings;
 
     public override string ToString()
     {
-        return $"MainConfig:\n  {workerConfig}\n  {needStateConfig}\n  {resourceConfig}";
+        return $"MainConfig:\n  {workerConfig}\n  {needStateConfig}\n  {resourceConfig}\n  {energy_settings}";
     }
 }
 
@@ -185,8 +246,15 @@ public class FastModeWaveSettings
 }
 
 [Serializable]
+public class FastModeEnergySettings
+{
+    public float boost_duration;
+}
+
+[Serializable]
 public class FastModeConfig
 {
     public FastModeBuildings[] buildings;
     public FastModeWaveSettings wave_settings;
+    public FastModeEnergySettings energy_settings;
 }
