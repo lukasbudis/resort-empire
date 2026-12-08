@@ -84,6 +84,8 @@ namespace ResortEmpire
 
             // If the building cannot be added after the payment, the price and Resort Value
             // are returned (SCRUM-184). The check above should make that impossible.
+            // An exception from a listener of BuildingCapacityChanged comes after the building
+            // is added, so it keeps the payment and the building together.
             bool paid = false;
             bool purchased = ResourceValues.TryPurchase(cost, resortValueGain, () =>
             {

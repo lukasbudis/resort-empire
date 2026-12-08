@@ -85,8 +85,8 @@ namespace ResortEmpire
             Assert.AreEqual(2, runner.ActiveWaveId);
         }
 
-        // B7: TryBuyArea pays first and then adds the building. If adding fails or throws,
-        // the player gets the price and the Resort Value gain back.
+        // B7: TryBuyArea pays first and then adds the building. If adding fails, the player
+        // gets the price and the Resort Value gain back.
         [Test]
         public void PurchaseThatCannotBeCompletedReturnsPriceAndResortValue()
         {
@@ -94,11 +94,6 @@ namespace ResortEmpire
             int resortValue = ResourceValues.getResortValue();
 
             Assert.IsFalse(ResourceValues.TryPurchase(600, 150, () => false));
-            Assert.AreEqual(1000, ResourceValues.getCoins());
-            Assert.AreEqual(resortValue, ResourceValues.getResortValue());
-
-            Assert.Throws<InvalidOperationException>(() =>
-                ResourceValues.TryPurchase(600, 150, () => throw new InvalidOperationException()));
             Assert.AreEqual(1000, ResourceValues.getCoins());
             Assert.AreEqual(resortValue, ResourceValues.getResortValue());
 
@@ -111,6 +106,30 @@ namespace ResortEmpire
             Assert.IsTrue(completed);
             Assert.AreEqual(400, ResourceValues.getCoins());
             Assert.AreEqual(resortValue + 150, ResourceValues.getResortValue());
+        }
+
+        // B7 after review of PR #80: GameCycle adds the bought building and only then raises
+        // BuildingCapacityChanged. An exception from a listener must not return the payment,
+        // otherwise the player keeps Pool and its Worker for free.
+        [Test]
+        public void ListenerExceptionAfterPurchaseKeepsPaymentWithTheBuilding()
+        {
+            SimulationRunner runner = CreateRunner();
+            Assert.IsTrue(runner.UnlockAreaDebug("Pool"));
+            int cost = UtilConfig.getBuildingUnlockCost("Pool");
+            int gain = UtilConfig.getBuildingUnlockResortValue("Pool");
+            ResourceValues.addCoins(cost);
+            int coins = ResourceValues.getCoins();
+            int resortValue = ResourceValues.getResortValue();
+            runner.BuildingCapacityChanged += (buildingId, capacity) =>
+                throw new InvalidOperationException("A screen failed to redraw.");
+
+            Assert.Throws<InvalidOperationException>(() => runner.TryBuyArea("Pool"));
+
+            Assert.AreEqual(AreaState.Purchased, runner.GetAreaState("Pool"));
+            Assert.IsTrue(runner.HasWorker("Pool"));
+            Assert.AreEqual(coins - cost, ResourceValues.getCoins(), "Pool was bought, so its price stays paid.");
+            Assert.AreEqual(resortValue + gain, ResourceValues.getResortValue());
         }
 
         private int SatisfactionOfSecondWave(bool fastMode)

@@ -93,8 +93,10 @@ public static class ResourceValues
         return true;
     }
 
-    // Pays like TryPurchase, then runs the purchase itself. If it fails or throws,
-    // the price and the Resort Value gain are returned (SCRUM-184).
+    // Pays like TryPurchase, then runs the purchase itself. If it returns false, the price
+    // and the Resort Value gain are returned (SCRUM-184). An exception keeps the payment:
+    // it can come from a listener after the purchase already happened, for example
+    // from BuildingCapacityChanged after a bought building is added.
     public static bool TryPurchase(int cost, int resortValueGain, Func<bool> completePurchase)
     {
         if (completePurchase == null)
@@ -107,16 +109,7 @@ public static class ResourceValues
             return false;
         }
 
-        bool completed;
-        try
-        {
-            completed = completePurchase();
-        }
-        catch
-        {
-            RefundPurchase(cost, resortValueGain);
-            throw;
-        }
+        bool completed = completePurchase();
 
         if (!completed)
         {
