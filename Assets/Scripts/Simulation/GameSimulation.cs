@@ -9,7 +9,10 @@ namespace ResortEmpire
 {
     public class GameSimulation
     {
+        internal const float TickSeconds = 0.1f;
         private readonly Dictionary<NeedType, BuildingService> buildingServices = new();
+        // Expired entries stay until the wave ends: one boost per building per wave.
+        private readonly Dictionary<NeedType, int> boostEndTicks = new();
         private readonly Dictionary<NeedType, NeedStateMachine> needStates = new();
         private readonly Dictionary<NeedType, NeedState> needStateValues = new();
 
@@ -136,6 +139,33 @@ namespace ResortEmpire
         internal bool TryGetBuildingService(NeedType need, out BuildingService service) =>
             buildingServices.TryGetValue(need, out service);
 
+        public bool IsBoostUsed(NeedType need) => boostEndTicks.ContainsKey(need);
+
+        public float GetBoostRemainingSeconds(NeedType need) =>
+            boostEndTicks.TryGetValue(need, out int endTick)
+                ? Math.Max(0, endTick - TickCount) * TickSeconds
+                : 0f;
+
+        internal bool StartBoost(NeedType need)
+        {
+            double ticks = Math.Ceiling(UtilConfig.getBoostDuration() / TickSeconds);
+            float multiplier = UtilConfig.getBoostSpeedMultiplier();
+            if (!double.IsFinite(ticks) || ticks < 1 || ticks > int.MaxValue - TickCount ||
+                !float.IsFinite(multiplier) || multiplier < 1f)
+                return false;
+
+            buildingServices[need].SetBoostMultiplier(multiplier);
+            boostEndTicks.Add(need, TickCount + (int)ticks);
+            return true;
+        }
+
+        internal void EndBoosts()
+        {
+            foreach (var need in boostEndTicks.Keys)
+                buildingServices[need].SetBoostMultiplier(1f);
+            boostEndTicks.Clear();
+        }
+
         public void StartWave(
             Dictionary<NeedType, int> demand,
             IEnumerable<NeedType> availableNeeds,
@@ -149,6 +179,7 @@ namespace ResortEmpire
 
             CurrentWave.NeedArrived += OnNeedArrived;
 
+            EndBoosts();
             needStates.Clear();
             needStateValues.Clear();
             servedAtWaveStart.Clear();
@@ -238,6 +269,11 @@ namespace ResortEmpire
             {
                 service.Step();
             }
+
+            // The final boosted tick still serves guests. Report the new rate to FR-09 immediately.
+            foreach (var boost in boostEndTicks)
+                if (boost.Value == TickCount)
+                    buildingServices[boost.Key].SetBoostMultiplier(1f);
 
             UpdateServedCounts();
             UpdateNeedStates();

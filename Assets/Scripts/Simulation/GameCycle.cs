@@ -183,6 +183,7 @@ namespace ResortEmpire
 
         private void CompleteWave()
         {
+            simulation.EndBoosts();
             int completedWaveId = ActiveWaveId;
             ActiveWaveId = 0;
 

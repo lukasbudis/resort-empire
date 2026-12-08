@@ -5,9 +5,17 @@ using System.Linq;
 
 namespace ResortEmpire
 {
+    public enum BoostResult
+    {
+        Unavailable,
+        AlreadyUsed,
+        NotEnoughEnergy,
+        Started
+    }
+
     public class SimulationRunner : MonoBehaviour
     {
-        private const float TickInterval = 0.1f;
+        private const float TickInterval = GameSimulation.TickSeconds;
 
         [SerializeField]
         private string[] initiallyAvailableBuildingIds = { "Reception", "Restaurant", "BeachBar" };
@@ -32,6 +40,31 @@ namespace ResortEmpire
         public event Action Ticked;
         public event Action<string> AreaUnlocked;
         public event Action<string> BuildingPurchased;
+
+        public bool IsBoostUsed(NeedType need) => simulation?.IsBoostUsed(need) ?? false;
+        public float GetBoostRemainingSeconds(NeedType need) => simulation?.GetBoostRemainingSeconds(need) ?? 0f;
+
+        public BoostResult TryStartBoost(NeedType need)
+        {
+            if (CurrentState != GameState.WaveInProgress || simulation == null || simulation.IsPaused)
+                return BoostResult.Unavailable;
+            if (simulation.IsBoostUsed(need))
+                return BoostResult.AlreadyUsed;
+            if (!simulation.NeedStates.TryGetValue(need, out var state) ||
+                (state != NeedState.Bottleneck && state != NeedState.Recovering) ||
+                !simulation.TryGetBuildingService(need, out _))
+                return BoostResult.Unavailable;
+
+            int cost = UtilConfig.getSpeedUpCost();
+            if (!ResourceValues.canSubtractsEnergy(cost))
+                return BoostResult.NotEnoughEnergy;
+
+            // Publish the boost before the synchronous OnEnergyChanged callback can retry it.
+            if (!simulation.StartBoost(need))
+                return BoostResult.Unavailable;
+            ResourceValues.subtractsEnergy(cost);
+            return BoostResult.Started;
+        }
 
         // Verejna fasada pre S3 a mapu; UI nemeni konfiguraciu ani obsluhy priamo.
         public IReadOnlyDictionary<string, string> WorkerAssignments => simulation?.WorkerAssignments;
@@ -190,7 +223,8 @@ namespace ResortEmpire
                 ActiveWaveId,
                 simulation.CurrentWave.TotalDemand,
                 simulation.ServedThisWave,
-                simulation.NeedStates);
+                simulation.NeedStates,
+                simulation.GetBoostRemainingSeconds);
         }
 
         private void Awake()
