@@ -93,6 +93,54 @@ public static class ResourceValues
         return true;
     }
 
+    // Pays like TryPurchase, then runs the purchase itself. If it fails or throws,
+    // the price and the Resort Value gain are returned (SCRUM-184).
+    public static bool TryPurchase(int cost, int resortValueGain, Func<bool> completePurchase)
+    {
+        if (completePurchase == null)
+        {
+            throw new ArgumentNullException(nameof(completePurchase));
+        }
+
+        if (!TryPurchase(cost, resortValueGain))
+        {
+            return false;
+        }
+
+        bool completed;
+        try
+        {
+            completed = completePurchase();
+        }
+        catch
+        {
+            RefundPurchase(cost, resortValueGain);
+            throw;
+        }
+
+        if (!completed)
+        {
+            RefundPurchase(cost, resortValueGain);
+        }
+
+        return completed;
+    }
+
+    private static void RefundPurchase(int cost, int resortValueGain)
+    {
+        if (cost > 0)
+        {
+            currentCoins = currentCoins + cost;
+            OnCoinsChanged?.Invoke(currentCoins);
+        }
+
+        if (resortValueGain > 0)
+        {
+            resortValue = resortValue - resortValueGain;
+            OnResortValueChanged?.Invoke(resortValue);
+        }
+    }
+
     public static int getResortValue()
     {
         return resortValue;

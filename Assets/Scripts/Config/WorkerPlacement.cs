@@ -74,6 +74,11 @@ public class WorkerPlacement : MonoBehaviour
             return;
         }
 
+        // The Worker belongs to the building where it works. Each actor starts under its own
+        // slot, but the first bought area gets Worker3 whichever area it is; under the hidden
+        // PoolSlot, Worker3 would stay invisible at Bungalows (SCRUM-184). The building's
+        // ConstructionSiteView shows its slot after the purchase.
+        worker.transform.SetParent(building.workerPoint, true);
         worker.transform.position = building.workerPoint.position;
         worker.gameObject.SetActive(true);
     }

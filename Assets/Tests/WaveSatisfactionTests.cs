@@ -96,6 +96,33 @@ namespace ResortEmpire
                 WaveSatisfactionCalculator.CalculatePercent(simulation, null));
         }
 
+        // SCRUM-184 (B13): only a wave served fully in time is Perfect. Below 100 % the result
+        // is at most 99, even when Math.Round would give 100.
+        [Test]
+        public void CalculatePercent_AlmostPerfectWave_IsNotRoundedUpToPerfect()
+        {
+            // Patience from 10 s to 200 s; a wait of 11 s gives 100 - 75 * 1 / 190 = 99.6 %.
+            // Whole seconds keep the wait exact on the 0.1 s ticks.
+            var settings = CreateValidSettings();
+            settings.patience_floor_after = 200f;
+            var simulation = CreateSingleWaitSimulation(NeedType.Rooms, 11d);
+
+            Assert.AreEqual(99, WaveSatisfactionCalculator.CalculatePercent(simulation, settings));
+        }
+
+        // SCRUM-184 (B1): fast mode passes its own patience limits from config_fast.json.
+        [Test]
+        public void CalculatePercent_PatienceLimitsFromFastMode_RateTheShorterWait()
+        {
+            // 1.5 s is within the normal 10 s grace, but a quarter of the way from the fast
+            // 1 s to 3 s: 100 - 75 * 0.25 = 81.25 %.
+            var simulation = CreateSingleWaitSimulation(NeedType.Rooms, 1.5d);
+            var settings = CreateValidSettings();
+
+            Assert.AreEqual(100, WaveSatisfactionCalculator.CalculatePercent(simulation, settings));
+            Assert.AreEqual(81, WaveSatisfactionCalculator.CalculatePercent(simulation, settings, 1f, 3f));
+        }
+
         [TestCase(-1f, 30f, 25f, 40f, 1.5f)] // patience_grace < 0
         [TestCase(10f, 10f, 25f, 40f, 1.5f)] // patience_floor_after == patience_grace
         [TestCase(15f, 10f, 25f, 40f, 1.5f)] // patience_floor_after < patience_grace

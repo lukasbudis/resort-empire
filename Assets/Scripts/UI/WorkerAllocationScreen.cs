@@ -73,6 +73,14 @@ public class WorkerAllocationScreen : MonoBehaviour
 
         runner.GameStateChanged += OnGameStateChanged;
         runner.WorkerMoved += OnWorkerMoved;
+        runner.BuildingPurchased += OnBuildingPurchased;
+    }
+
+    // OnEnable can run before SimulationRunner.Awake, when there are no assignments yet,
+    // and the markers would keep their scene state. By Start every Awake has run.
+    private void Start()
+    {
+        UpdateUnstaffedVisuals();
     }
 
     private void OnDisable()
@@ -94,6 +102,7 @@ public class WorkerAllocationScreen : MonoBehaviour
 
         runner.GameStateChanged -= OnGameStateChanged;
         runner.WorkerMoved -= OnWorkerMoved;
+        runner.BuildingPurchased -= OnBuildingPurchased;
     }
 
     private void OnValidate()
@@ -162,7 +171,17 @@ public class WorkerAllocationScreen : MonoBehaviour
     private void OnWorkerMoved(string workerId, string fromBuildingId, string toBuildingId)
     {
         UpdateUnstaffedVisuals();
-        
+
+        if (IsOpen)
+            Render();
+    }
+
+    // A bought area comes with its own Worker: its "no Worker" marker must stay hidden
+    // and an open S3 gets the new card (SCRUM-184).
+    private void OnBuildingPurchased(string buildingId)
+    {
+        UpdateUnstaffedVisuals();
+
         if (IsOpen)
             Render();
     }
