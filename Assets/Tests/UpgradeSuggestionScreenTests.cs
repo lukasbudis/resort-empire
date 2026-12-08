@@ -24,6 +24,7 @@ namespace ResortEmpire
         private Type screenType;
         private int originalCoins;
         private int originalResortValue;
+        private int originalEnergy;
         private int closedCount;
 
         [SetUp]
@@ -31,6 +32,7 @@ namespace ResortEmpire
         {
             originalCoins = ResourceValues.getCoins();
             originalResortValue = ResourceValues.getResortValue();
+            originalEnergy = ResourceValues.getEnergy();
 
             runnerOwner = new GameObject("S5TestRunner");
             runner = runnerOwner.AddComponent<SimulationRunner>();
@@ -44,6 +46,8 @@ namespace ResortEmpire
                 runner.StartNextWave();
                 for (int step = 0; step < 100000 && cycle.CurrentState == GameState.WaveInProgress; step++)
                     cycle.UpdateStep();
+                // S4 comes before S5: its reward is claimed, as in the game (SCRUM-184).
+                Assert.IsTrue(runner.ClaimWaveRewards());
             }
             Assert.AreEqual(GameState.AwaitingWave, runner.CurrentState);
             Assert.IsNotNull(runner.GetUpgradeSuggestion(), "Wave 2 should leave a building to upgrade.");
@@ -69,6 +73,7 @@ namespace ResortEmpire
             ResourceValues.loadFromConfig();
             ResourceValues.addCoins(originalCoins - ResourceValues.getCoins());
             ResourceValues.addResortValue(originalResortValue);
+            ResourceValues.addEnergy(originalEnergy);
         }
 
         [Test]

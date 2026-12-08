@@ -120,14 +120,26 @@ namespace ResortEmpire
                 return false;
             }
 
-            if (!ResourceValues.TryPurchase(cost, resortValueGain))
-                return false;
-
-            if (!gameCycle.TryAddPurchasedBuilding(buildingId))
+            // If the building cannot be added after the payment, the price and Resort Value
+            // are returned (SCRUM-184). The check above should make that impossible.
+            // An exception from a listener of BuildingCapacityChanged comes after the building
+            // is added, so it keeps the payment and the building together.
+            bool paid = false;
+            bool purchased = ResourceValues.TryPurchase(cost, resortValueGain, () =>
             {
-                Debug.LogError(
-                    $"Predkontrola nákupu oblasti '{buildingId}' nebola konzistentná.",
-                    this);
+                paid = true;
+                return gameCycle.TryAddPurchasedBuilding(buildingId);
+            });
+
+            if (!purchased)
+            {
+                if (paid)
+                {
+                    Debug.LogError(
+                        $"Predkontrola nákupu oblasti '{buildingId}' nebola konzistentná, platba je vrátená.",
+                        this);
+                }
+
                 return false;
             }
 
@@ -327,9 +339,12 @@ namespace ResortEmpire
 
         private void HandleWaveCompleted(int completedWaveId)
         {
+            GetPatienceLimits(out float patienceGrace, out float patienceFloorAfter);
             int satisfaction = WaveSatisfactionCalculator.CalculatePercent(
                 simulation,
-                config.wave_settings);
+                config.wave_settings,
+                patienceGrace,
+                patienceFloorAfter);
 
             int rating = UtilConfig.getWaveRating(satisfaction);
 
@@ -356,6 +371,21 @@ namespace ResortEmpire
             Debug.Log($"S4 diagnostics: wave={completedWaveId}, satisfaction={satisfaction}, rating={rating}");
         }
 
+        // Fast mode makes every wait ten times shorter, so it needs its own patience limits
+        // from config_fast.json (1 s and 3 s instead of 10 s and 30 s). Without them almost
+        // every fast wave is Perfect (SCRUM-184). Missing fast values fall back to config.json.
+        private void GetPatienceLimits(out float grace, out float floorAfter)
+        {
+            grace = UtilConfig.getPatienceGrace();
+            floorAfter = UtilConfig.getPatienceFloorAfter();
+
+            if (grace < 0f || floorAfter <= grace)
+            {
+                grace = config.wave_settings.patience_grace;
+                floorAfter = config.wave_settings.patience_floor_after;
+            }
+        }
+
         [ContextMenu("Start Next Wave")]
         public void StartNextWave()
         {
@@ -366,6 +396,13 @@ namespace ResortEmpire
                 return;
 
             if (gameCycle == null) return;
+
+            // The S4 reward is claimed first, otherwise its Coins and Energy would be lost (SCRUM-184).
+            if (HasUnclaimedWaveRewards)
+            {
+                Debug.LogWarning("The next wave starts only after the S4 reward is claimed.", this);
+                return;
+            }
 
             try
             {
@@ -474,6 +511,9 @@ namespace ResortEmpire
         public WaveCompleteResult LastWaveResult { get; private set; }
 
         private bool waveRewardClaimed;
+
+        // True after a wave until its S4 reward is claimed; StartNextWave waits for it.
+        public bool HasUnclaimedWaveRewards => LastWaveResult != null && !waveRewardClaimed;
 
         public bool ClaimWaveRewards()
         {

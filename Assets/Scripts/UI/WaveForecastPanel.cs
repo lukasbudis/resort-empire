@@ -19,6 +19,8 @@ public class WaveForecastPanel : MonoBehaviour
         }
 
         runner.GameStateChanged += OnGameStateChanged;
+        // A purchase between waves adds the area's need to the next wave (SCRUM-184).
+        runner.BuildingPurchased += OnBuildingPurchased;
         Refresh();
     }
 
@@ -31,10 +33,18 @@ public class WaveForecastPanel : MonoBehaviour
     private void OnDisable()
     {
         if (runner != null)
+        {
             runner.GameStateChanged -= OnGameStateChanged;
+            runner.BuildingPurchased -= OnBuildingPurchased;
+        }
     }
 
     private void OnGameStateChanged(GameState state)
+    {
+        Refresh();
+    }
+
+    private void OnBuildingPurchased(string buildingId)
     {
         Refresh();
     }

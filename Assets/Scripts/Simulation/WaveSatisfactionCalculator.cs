@@ -9,6 +9,21 @@ namespace ResortEmpire
             GameSimulation simulation,
             global::WaveSettingsConfig settings)
         {
+            return CalculatePercent(
+                simulation,
+                settings,
+                settings?.patience_grace ?? 0f,
+                settings?.patience_floor_after ?? 0f);
+        }
+
+        // The patience limits come separately because fast mode shortens every wait tenfold
+        // and has its own limits in config_fast.json (SCRUM-184). The rest is from settings.
+        public static int CalculatePercent(
+            GameSimulation simulation,
+            global::WaveSettingsConfig settings,
+            float patienceGrace,
+            float patienceFloorAfter)
+        {
             if (simulation == null)
                 throw new ArgumentNullException(nameof(simulation));
             if (simulation.CurrentWave == null)
@@ -16,8 +31,8 @@ namespace ResortEmpire
             if (settings == null)
                 throw new ArgumentNullException(nameof(settings));
 
-            if (settings.patience_grace < 0f ||
-                settings.patience_floor_after <= settings.patience_grace ||
+            if (patienceGrace < 0f ||
+                patienceFloorAfter <= patienceGrace ||
                 settings.unit_floor < 0f ||
                 settings.unit_floor >= settings.wave_floor ||
                 settings.wave_floor >= 70f ||
@@ -44,7 +59,11 @@ namespace ResortEmpire
 
                 foreach (UnitWaitingTime sample in waits)
                 {
-                    weightedTotal += Contribution(sample.WaitingSeconds, settings) * needWeight;
+                    weightedTotal += Contribution(
+                        sample.WaitingSeconds,
+                        patienceGrace,
+                        patienceFloorAfter,
+                        settings.unit_floor) * needWeight;
                     totalWeight += needWeight;
                 }
             }
@@ -54,24 +73,34 @@ namespace ResortEmpire
                 : weightedTotal / totalWeight;
 
             double score = Math.Max(settings.wave_floor, average);
-            return (int)Math.Round(Math.Min(100d, score));
+            return RoundPercent(Math.Min(100d, score));
+        }
+
+        // Only a wave where every unit was served in time is Perfect: below 100 % the result
+        // is at most 99, so 99.5 % does not round up to Perfect (SCRUM-184).
+        private static int RoundPercent(double score)
+        {
+            int rounded = (int)Math.Round(score);
+            return rounded >= 100 && score < 100d ? 99 : rounded;
         }
 
         private static double Contribution(
             double waitingSeconds,
-            global::WaveSettingsConfig settings)
+            float patienceGrace,
+            float patienceFloorAfter,
+            float unitFloor)
         {
-            if (waitingSeconds <= settings.patience_grace)
+            if (waitingSeconds <= patienceGrace)
                 return 100d;
 
-            if (waitingSeconds >= settings.patience_floor_after)
-                return settings.unit_floor;
+            if (waitingSeconds >= patienceFloorAfter)
+                return unitFloor;
 
             double progress =
-                (waitingSeconds - settings.patience_grace) /
-                (settings.patience_floor_after - settings.patience_grace);
+                (waitingSeconds - patienceGrace) /
+                (patienceFloorAfter - patienceGrace);
 
-            return 100d + (settings.unit_floor - 100d) * progress;
+            return 100d + (unitFloor - 100d) * progress;
         }
     }
 }

@@ -25,12 +25,14 @@ namespace ResortEmpire
         private readonly List<GameObject> owners = new List<GameObject>();
         private int originalCoins;
         private int originalResortValue;
+        private int originalEnergy;
 
         [SetUp]
         public void RememberResources()
         {
             originalCoins = ResourceValues.getCoins();
             originalResortValue = ResourceValues.getResortValue();
+            originalEnergy = ResourceValues.getEnergy();
         }
 
         [TearDown]
@@ -40,10 +42,11 @@ namespace ResortEmpire
                 Object.DestroyImmediate(owner);
             owners.Clear();
 
-            // SimulationRunner.Awake reloads Coins and Resort Value from config.json.
+            // SimulationRunner.Awake reloads Coins, Resort Value and Energy from config.json.
             ResourceValues.loadFromConfig();
             ResourceValues.addCoins(originalCoins - ResourceValues.getCoins());
             ResourceValues.addResortValue(originalResortValue);
+            ResourceValues.addEnergy(originalEnergy);
         }
 
         [TestCase("Pool", NeedType.Relax)]
@@ -113,14 +116,17 @@ namespace ResortEmpire
             int coins = ResourceValues.getCoins();
 
             Assert.IsFalse(runner.TryBuyArea("Pool"), "Pool is locked until its unlock wave.");
+            Assert.AreEqual(coins, ResourceValues.getCoins());
 
             int unlockWave = UtilConfig.getBuildingUnlockWave("Pool");
             for (int wave = 1; wave <= unlockWave; wave++)
                 PlayWave(runner);
             Assert.AreEqual(AreaState.Unlocked, runner.GetAreaState("Pool"));
 
+            Assert.IsTrue(runner.ClaimWaveRewards());
             runner.StartNextWave();
             Assert.AreEqual(GameState.WaveInProgress, runner.CurrentState);
+            coins = ResourceValues.getCoins();
             Assert.IsFalse(runner.TryBuyArea("Pool"), "An area is bought only between waves (FR-30).");
 
             Assert.AreEqual(coins, ResourceValues.getCoins());
@@ -211,9 +217,12 @@ namespace ResortEmpire
         }
 
         // Plays the next wave to its end in steps of 0.1 s, as SimulationRunner.Update does.
+        // As on S4, the reward of the previous wave is claimed first (SCRUM-184).
         private static int PlayWave(SimulationRunner runner)
         {
             var cycle = (GameCycle)typeof(SimulationRunner).GetField("gameCycle", Members).GetValue(runner);
+            if (runner.HasUnclaimedWaveRewards)
+                Assert.IsTrue(runner.ClaimWaveRewards());
             runner.StartNextWave();
             Assert.AreEqual(GameState.WaveInProgress, runner.CurrentState, "The wave did not start.");
 
