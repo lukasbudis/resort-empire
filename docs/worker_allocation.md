@@ -46,7 +46,9 @@ if (!moved)
 }
 ```
 
-Presun funguje pred vlnou (`AwaitingWave`), počas príchodu, dobehu aj pri pozastavenej simulácii. Na runneri je zakázaný po ukončení všetkých vĺn (`AllWavesCompleted`). Pri pauze presun nezvyšuje tiky ani priebeh obsluhy. Stav needu sa podľa SCRUM-129 prepočíta v najbližšom nepozastavenom kroku; S3 môže rozmiestnenie obnoviť ihneď z `WorkerMoved`.
+Presun funguje pred vlnou (`AwaitingWave`), počas príchodu, dobehu aj pri ručnom zastavení krokov cez `PauseSimulation()`. Pri odchode aplikácie na pozadie (`WavePaused`) zostáva otvorená S3 s rovnakou cieľovou budovou, ale presun je zablokovaný až do návratu. Presun je zakázaný aj po ukončení všetkých vĺn (`AllWavesCompleted`).
+
+Pri ručnej pauze presun nezvyšuje tiky ani priebeh obsluhy. Stav needu sa podľa SCRUM-129 prepočíta v najbližšom nepozastavenom kroku. S3 môže rozmiestnenie obnoviť ihneď z `WorkerMoved`.
 
 ## Výkon a fast mode
 

@@ -71,7 +71,8 @@ public class GuestMessageBubble : MonoBehaviour
     // Real time, so the message stays readable for the same time in fast mode.
     private void Update()
     {
-        feed.Advance(Time.unscaledDeltaTime);
+        if (runner != null && runner.CanAdvanceWaveTime)
+            feed.Advance(Time.unscaledDeltaTime);
     }
 
     private void OnNeedStateChanged(NeedType need, NeedState state)
@@ -81,7 +82,7 @@ public class GuestMessageBubble : MonoBehaviour
 
     private void OnGameStateChanged(GameState state)
     {
-        if (state != GameState.WaveInProgress)
+        if (!state.HasActiveWave())
             feed.Clear();
     }
 

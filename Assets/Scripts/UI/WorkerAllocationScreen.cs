@@ -125,7 +125,7 @@ public class WorkerAllocationScreen : MonoBehaviour
             return;
         }
 
-        if (runner.CurrentState == GameState.AllWavesCompleted)
+        if (runner.CurrentState == GameState.AllWavesCompleted || runner.CurrentState == GameState.WavePaused)
             return;
 
         if (buildingId == null || !runner.WorkerAssignments.ContainsKey(buildingId))
@@ -155,7 +155,13 @@ public class WorkerAllocationScreen : MonoBehaviour
     // Wave started or ended while S3 was open: S3 closes and S4 can be shown (FR-35).
     private void OnGameStateChanged(GameState state)
     {
-        if (IsOpen && state != openedInState)
+        if (!IsOpen)
+            return;
+
+        // Pause keeps the same target. Rebind the cards to disable and restore worker moves.
+        if (openedInState == GameState.WaveInProgress && state.HasActiveWave())
+            Render();
+        else if (state != openedInState)
             Close();
     }
 

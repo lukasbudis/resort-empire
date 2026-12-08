@@ -25,7 +25,9 @@ namespace ResortEmpire
         private readonly ReadOnlyDictionary<NeedType, int> bottleneckTicksView;
 
         public int TickCount { get; private set; } = 0;
-        public bool IsPaused { get; private set; } = false;
+        private bool manuallyPaused;
+        private bool backgroundPaused;
+        public bool IsPaused => manuallyPaused || backgroundPaused;
 
         public WaveModel CurrentWave { get; private set; }
 
@@ -90,9 +92,9 @@ namespace ResortEmpire
         public string GetWorkerId(string buildingId) => RequireWorkers().GetWorkerId(buildingId);
         public string GetWorkerBuildingId(string workerId) => RequireWorkers().GetWorkerBuildingId(workerId);
         public bool CanMoveWorker(string fromBuildingId, string toBuildingId) =>
-            workers?.CanMoveWorker(fromBuildingId, toBuildingId) ?? false;
+            !backgroundPaused && (workers?.CanMoveWorker(fromBuildingId, toBuildingId) ?? false);
         public bool TryMoveWorker(string fromBuildingId, string toBuildingId) =>
-            workers?.TryMoveWorker(fromBuildingId, toBuildingId) ?? false;
+            !backgroundPaused && (workers?.TryMoveWorker(fromBuildingId, toBuildingId) ?? false);
 
         public string GetBuildingIdForNeed(NeedType need)
         {
@@ -334,15 +336,10 @@ namespace ResortEmpire
             }
         }
 
-        public void Pause()
-        {
-            IsPaused = true;
-        }
-
-        public void Resume()
-        {
-            IsPaused = false;
-        }
+        // A manual pause allows staffing between ticks and survives a trip to the background.
+        public void Pause() => manuallyPaused = true;
+        public void Resume() => manuallyPaused = false;
+        internal void SetBackgroundPaused(bool paused) => backgroundPaused = paused;
 
         public void UpdateFastMode()
         {

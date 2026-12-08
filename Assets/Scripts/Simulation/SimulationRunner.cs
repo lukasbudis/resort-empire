@@ -25,6 +25,7 @@ namespace ResortEmpire
         private GameSimulation simulation;
         private GameCycle gameCycle;
         private float accumulatedTime;
+        private int resumedFrame = -1;
 
         private readonly Dictionary<string, NeedType> buildingNeeds = new();
         private readonly HashSet<string> availableBuildingIds = new();
@@ -32,6 +33,10 @@ namespace ResortEmpire
         // Fasáda smerom k UI a starým komponentom
         public GameState CurrentState => gameCycle?.CurrentState ?? GameState.AwaitingWave;
         public int ActiveWaveId => gameCycle?.ActiveWaveId ?? 0;
+
+        // The first delta after returning can include time spent in the background.
+        public bool CanAdvanceWaveTime => CurrentState == GameState.WaveInProgress &&
+            simulation != null && !simulation.IsPaused && Time.frameCount != resumedFrame;
 
         public event Action<GameState> GameStateChanged;
         public event Action<NeedType, NeedState> NeedStateChanged;
@@ -216,7 +221,7 @@ namespace ResortEmpire
 
         public NeedsPanelData GetNeedsPanelData()
         {
-            if (simulation?.CurrentWave == null || CurrentState != GameState.WaveInProgress)
+            if (simulation?.CurrentWave == null || !CurrentState.HasActiveWave())
                 return null;
 
             return NeedsPanelPresenter.Build(
@@ -385,12 +390,12 @@ namespace ResortEmpire
 
         private void Update()
         {
-            if (simulation == null || simulation.IsPaused || gameCycle == null || CurrentState != GameState.WaveInProgress)
+            if (!CanAdvanceWaveTime)
                 return;
 
             accumulatedTime += Time.deltaTime;
 
-            while (accumulatedTime >= TickInterval && CurrentState == GameState.WaveInProgress)
+            while (accumulatedTime >= TickInterval && CanAdvanceWaveTime)
             {
                 gameCycle.UpdateStep();
                 accumulatedTime -= TickInterval;
@@ -401,6 +406,36 @@ namespace ResortEmpire
         private void ForwardNeedStateChanged(NeedType need, NeedState state) => NeedStateChanged?.Invoke(need, state);
         public void PauseSimulation() => simulation?.Pause();
         public void ResumeSimulation() => simulation?.Resume();
+
+        public void PauseForBackground() => gameCycle?.PauseForBackground();
+
+        public void ResumeFromBackground()
+        {
+            if (CurrentState != GameState.WavePaused)
+                return;
+
+            resumedFrame = Time.frameCount;
+            gameCycle.ResumeFromBackground();
+        }
+
+        private void OnApplicationPause(bool paused)
+        {
+            if (paused)
+                PauseForBackground();
+            else
+                ResumeFromBackground();
+        }
+
+#if UNITY_EDITOR
+        [ContextMenu("Toggle Background Pause")]
+        private void ToggleBackgroundPause()
+        {
+            if (CurrentState == GameState.WavePaused)
+                ResumeFromBackground();
+            else
+                PauseForBackground();
+        }
+#endif
 
         private static bool TryParseNeed(string value, out NeedType need)
         {

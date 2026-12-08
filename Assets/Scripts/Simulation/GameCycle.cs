@@ -7,7 +7,14 @@ namespace ResortEmpire
     {
         AwaitingWave,
         WaveInProgress,
-        AllWavesCompleted
+        AllWavesCompleted,
+        WavePaused
+    }
+
+    public static class GameStateExtensions
+    {
+        public static bool HasActiveWave(this GameState state) =>
+            state == GameState.WaveInProgress || state == GameState.WavePaused;
     }
 
     public class GameCycle
@@ -168,6 +175,29 @@ namespace ResortEmpire
             SetGameState(GameState.WaveInProgress);
         }
 
+        public void PauseForBackground()
+        {
+            if (CurrentState != GameState.WaveInProgress)
+                return;
+
+            simulation.SetBackgroundPaused(true);
+            SetGameState(GameState.WavePaused);
+        }
+
+        public void ResumeFromBackground()
+        {
+            if (CurrentState != GameState.WavePaused)
+                return;
+
+            simulation.SetBackgroundPaused(false);
+            // A listener can pause during the final NeedStateChanged notification.
+            // Finish that step once, without charging an extra tick on return.
+            if (simulation.AllNeedsSatisfied)
+                CompleteWave();
+            else
+                SetGameState(GameState.WaveInProgress);
+        }
+
         public void UpdateStep()
         {
             if (CurrentState != GameState.WaveInProgress || simulation.IsPaused)
@@ -175,7 +205,7 @@ namespace ResortEmpire
 
             simulation.Step();
 
-            if (simulation.AllNeedsSatisfied)
+            if (CurrentState == GameState.WaveInProgress && simulation.AllNeedsSatisfied)
             {
                 CompleteWave();
             }
