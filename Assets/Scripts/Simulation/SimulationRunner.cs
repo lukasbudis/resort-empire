@@ -33,6 +33,8 @@ namespace ResortEmpire
         // Fasáda smerom k UI a starým komponentom
         public GameState CurrentState => gameCycle?.CurrentState ?? GameState.AwaitingWave;
         public int ActiveWaveId => gameCycle?.ActiveWaveId ?? 0;
+        // SCRUM-183: príchod hostí aktuálnej vlny skončil (fáza Draining), pre oznam na S2.
+        public bool AllGuestsArrived => CurrentState.HasActiveWave() && simulation?.CurrentWave?.Phase == WavePhase.Draining;
 
         // The first delta after returning can include time spent in the background.
         public bool CanAdvanceWaveTime => CurrentState == GameState.WaveInProgress &&
