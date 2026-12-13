@@ -241,7 +241,8 @@ namespace ResortEmpire
                 simulation.CurrentWave.TotalDemand,
                 simulation.ServedThisWave,
                 simulation.NeedStates,
-                simulation.GetBoostRemainingSeconds);
+                simulation.GetBoostRemainingSeconds,
+                simulation.IsBoostUsed);
         }
 
         private void Awake()
