@@ -921,7 +921,15 @@ namespace ResortEmpire
                 return;
             }
 
-            lastSnapshot = CaptureSave();
+            GameSaveData snapshot = CaptureSave();
+
+            // Uprostred dokončovania vlny (napríklad keď nápoveda zmení stav v GameStateChanged)
+            // je číslo vlny už zvýšené, ale výsledok vlny ešte nie je uložený. Taký súbor by sa pri
+            // štarte zahodil ako neplatný, preto sa nezapíše; úplný stav sa zapíše o chvíľu.
+            if (!GameSaveValidator.TryValidate(snapshot, config, initiallyAvailableBuildingIds, out _))
+                return;
+
+            lastSnapshot = snapshot;
             GameSaveStore.Write(lastSnapshot);
         }
 
@@ -983,10 +991,13 @@ namespace ResortEmpire
 
             WaveCompleted?.Invoke(LastWaveResult.WaveId);
 
+            // S9 sa po vlne ponúka len pre oblasť, ktorú sprístupnila práve táto vlna. Staršia
+            // oblasť s neuzavretou ponukou ostáva dostupná ťuknutím na stavenisko.
             foreach (string buildingId in buildingNeeds.Keys.ToList())
             {
                 if (GetAreaState(buildingId) == AreaState.Unlocked &&
-                    GetAreaOfferState(buildingId) == AreaOfferState.Open)
+                    GetAreaOfferState(buildingId) == AreaOfferState.Open &&
+                    UtilConfig.getBuildingUnlockWave(buildingId) == LastWaveResult.WaveId)
                 {
                     AreaUnlocked?.Invoke(buildingId);
                 }
