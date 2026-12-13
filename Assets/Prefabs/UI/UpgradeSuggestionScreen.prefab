@@ -596,6 +596,7 @@ MonoBehaviour:
   costText: {fileID: 1413386384316852515}
   resortValueText: {fileID: 683170574901108051}
   resortValueFormat: +{0} Resort Value
+  descriptionText: {fileID: 5076331898222160102}
   upgradeNowButton: {fileID: 3118871645783331706}
   laterButton: {fileID: 8884974256489625894}
   visuals:

@@ -141,10 +141,10 @@ MonoBehaviour:
     icon: {fileID: 3585657751886058601, guid: 23bc2ed4e120405428211a251f7371f8, type: 3}
   - buildingId: Pool
     title: Pool
-    icon: {fileID: -1050551287044438149, guid: d061aba4e4c677345ad81de8345f7644, type: 3}
+    icon: {fileID: 21300000, guid: 7db3db508dda3564a874c5888ea18135, type: 3}
   - buildingId: Bungalows
     title: Bungalows
-    icon: {fileID: -5864772685564809688, guid: 244c791fd0706e04daa2aae86b85bdf9, type: 3}
+    icon: {fileID: 21300000, guid: def97d290e1301b4899f4500aeebfb91, type: 3}
 --- !u!1 &443551674757848334
 GameObject:
   m_ObjectHideFlags: 0

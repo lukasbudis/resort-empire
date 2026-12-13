@@ -22,7 +22,7 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
     [SerializeField] private string needFormat = "Adds: {0} Demand";
     [SerializeField] private string workerFormat = "+1 Worker";
     [SerializeField] private string costFormat = "{0} Coins";
-    [SerializeField] private string missingCoinsFormat = "You need {0} more Coins.";
+    [SerializeField] private string missingCoinsFormat = MissingCoinsText.DefaultFormat;
     [SerializeField] private string unavailableMessage = "This area cannot be purchased right now.";
 
     private string buildingId;
@@ -41,6 +41,11 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
             unlockButton.onClick.AddListener(Unlock);
         if (laterButton != null)
             laterButton.onClick.AddListener(Later);
+
+        // SCRUM-183: chýbajúce Coins sa prepočítajú pri každej zmene a štart vlny S9 zavrie.
+        ResourceValues.OnCoinsChanged += OnCoinsChanged;
+        if (runner != null)
+            runner.GameStateChanged += OnGameStateChanged;
     }
 
     private void OnDisable()
@@ -49,6 +54,23 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
             unlockButton.onClick.RemoveListener(Unlock);
         if (laterButton != null)
             laterButton.onClick.RemoveListener(Later);
+
+        ResourceValues.OnCoinsChanged -= OnCoinsChanged;
+        if (runner != null)
+            runner.GameStateChanged -= OnGameStateChanged;
+    }
+
+    private void OnCoinsChanged(int coins)
+    {
+        if (IsOpen)
+            Refresh();
+    }
+
+    // A purchase is possible only in AWAITING_WAVE; a starting wave closes S9 as Later does.
+    private void OnGameStateChanged(GameState state)
+    {
+        if (IsOpen && state != GameState.AwaitingWave)
+            Later();
     }
 
     // Connect ConstructionSiteView.onSiteTapped to this string method.
@@ -100,12 +122,15 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
             needText.text = string.Format(needFormat, FormatNeed(building.need));
         if (workerText != null)
             workerText.text = workerFormat;
+        AreaPurchaseScreenData data = AreaPurchasePresenter.Build(
+            cost, global::ResourceValues.getCoins(), runner.CurrentState == GameState.AwaitingWave);
+
         if (costText != null)
-            costText.text = string.Format(costFormat, cost);
+            costText.text = string.Format(costFormat, data.Cost);
         if (messageText != null)
-            messageText.text = string.Empty;
+            messageText.text = MissingCoinsText.Format(data.MissingCoins, missingCoinsFormat);
         if (unlockButton != null)
-            unlockButton.interactable = true;
+            unlockButton.interactable = data.CanConfirm;
     }
 
     private void Unlock()
@@ -123,7 +148,7 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
         int currentCoins = global::ResourceValues.getCoins();
 
         if (messageText != null && cost >= 0 && currentCoins < cost)
-            messageText.text = string.Format(missingCoinsFormat, cost - currentCoins);
+            messageText.text = MissingCoinsText.Format(MissingCoinsText.GetMissing(cost, currentCoins), missingCoinsFormat);
         else if (messageText != null)
             messageText.text = unavailableMessage;
     }

@@ -40,6 +40,19 @@ public class WorkerPlacement : MonoBehaviour
                 worker.gameObject.SetActive(false);
         }
 
+        // Rozmiestnenie zo simulácie, ktorá už môže obsahovať uloženú hru, presuny
+        // aj Worker-ov kúpených oblastí (SCRUM-181). Konfigurácia je len záloha.
+        var assignments = runner != null ? runner.WorkerAssignments : null;
+        if (assignments != null)
+        {
+            foreach (var assignment in assignments)
+            {
+                if (assignment.Value != null)
+                    PlaceWorker(assignment.Value, assignment.Key);
+            }
+            return;
+        }
+
         foreach (WorkerInitialState workerState in config.workers)
         {
             if (workerState != null)

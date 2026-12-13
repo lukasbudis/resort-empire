@@ -16,7 +16,6 @@ public class WaveCompleteScreenView : MonoBehaviour
     [SerializeField] private TMP_Text energyText;
     [SerializeField] private TMP_Text wentWellText;
     [SerializeField] private TMP_Text needsImprovementText;
-    [SerializeField] private GameObject[] stars;
     [SerializeField] private Button claimButton;
     [SerializeField] private WaveRatingStarsView ratingStarsView;
     public event Action RewardsClaimed;
@@ -83,14 +82,7 @@ public class WaveCompleteScreenView : MonoBehaviour
                 : "No bottlenecks this wave!");
         }
 
-        if (stars != null)
-        {
-            for (int i = 0; i < stars.Length; i++)
-            {
-                if (stars[i] != null)
-                    stars[i].SetActive(i < result.Rating);
-            }
-        }
+        // Hviezdy kreslí len WaveRatingStarsView: dosiahnuté plné, nedosiahnuté prázdne (SCRUM-183).
 
         if (content == null)
         {

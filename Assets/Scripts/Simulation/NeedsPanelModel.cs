@@ -166,6 +166,21 @@ namespace ResortEmpire
             }
         }
 
+        // S2 header (SCRUM-183): once the arrival ends (wave phase Draining) it announces that all guests arrived.
+        public const string InProgressHeaderFormat = "WAVE {0} IN PROGRESS";
+        public const string AllGuestsArrivedHeaderFormat = "WAVE {0}: ALL GUESTS ARRIVED";
+
+        public static string FormatHeader(int waveId, bool allGuestsArrived,
+            string inProgressFormat = InProgressHeaderFormat, string allGuestsArrivedFormat = AllGuestsArrivedHeaderFormat)
+        {
+            string format = allGuestsArrived ? allGuestsArrivedFormat : inProgressFormat;
+
+            if (string.IsNullOrEmpty(format))
+                format = allGuestsArrived ? AllGuestsArrivedHeaderFormat : InProgressHeaderFormat;
+
+            return string.Format(format, waveId);
+        }
+
         public static NeedRowStatus ToStatus(NeedState state)
         {
             switch (state)
