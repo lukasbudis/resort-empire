@@ -94,6 +94,7 @@ namespace ResortEmpire
         {
             if (gameCycle != null && gameCycle.TryAddPurchasedBuilding(buildingId))
             {
+                RequestSave();
                 BuildingPurchased?.Invoke(buildingId);
                 return true;
             }
@@ -125,11 +126,20 @@ namespace ResortEmpire
             // An exception from a listener of BuildingCapacityChanged comes after the building
             // is added, so it keeps the payment and the building together.
             bool paid = false;
-            bool purchased = ResourceValues.TryPurchase(cost, resortValueGain, () =>
+            bool purchased;
+            BeginSaveBatch();
+            try
             {
-                paid = true;
-                return gameCycle.TryAddPurchasedBuilding(buildingId);
-            });
+                purchased = ResourceValues.TryPurchase(cost, resortValueGain, () =>
+                {
+                    paid = true;
+                    return gameCycle.TryAddPurchasedBuilding(buildingId);
+                });
+            }
+            finally
+            {
+                EndSaveBatch();
+            }
 
             if (!purchased)
             {
@@ -188,6 +198,19 @@ namespace ResortEmpire
         // Only in AWAITING_WAVE, below level 3 and with enough Coins: takes the price, adds
         // Resort Value and seats. Otherwise nothing changes and the result is false.
         public bool TryUpgradeBuilding(string buildingId)
+        {
+            BeginSaveBatch();
+            try
+            {
+                return TryUpgradeBuildingCore(buildingId);
+            }
+            finally
+            {
+                EndSaveBatch();
+            }
+        }
+
+        private bool TryUpgradeBuildingCore(string buildingId)
         {
             if (gameCycle == null || !gameCycle.CanIncreaseBuildingCapacity(buildingId)
                 || !TryGetUpgradePrice(buildingId, out int cost, out int resortValueGain)
@@ -256,41 +279,85 @@ namespace ResortEmpire
                 return;
             }
 
+            // Uložená hra sa načíta skôr, ako UI v Start prečíta stav (SCRUM-181).
+            GameSaveStore.Owner = this;
+            GameSaveData save = GameSaveStore.ShouldLoadOnStart ? LoadValidSave() : null;
+
             try
             {
-                simulation = new GameSimulation(config.needStateConfig.bottleneckThreshold);
-                simulation.NeedStateChanged += ForwardNeedStateChanged;
+                // Projekt má vypnutý reload domény pri vstupe do Play Mode, statický stav teda
+                // prežije aj medzi dvoma spusteniami. Preto sa nastaví vždy: z uloženej hry,
+                // alebo na hodnoty novej hry (Coins, Resort Value a Energy nastaví BuildSimulation).
+                if (save != null)
+                {
+                    UtilConfig.setFastMode(save.fastMode);
+                }
+                else
+                {
+                    UtilConfig.setFastMode(false);
+                    HintProgress.Reset();
+                }
 
-                RegisterBuildingServices();
-                SetInitialAvailableBuildings();
-                InitializeWorkers();
-                ResourceValues.loadFromConfig();
+                BuildSimulation();
 
-                gameCycle = new GameCycle(
-                    simulation,
-                    config.wave_settings.waves,
-                    UtilConfig.getWaveTimer(),
-                    buildingNeeds,
-                    availableBuildingIds,
-                    UtilConfig.getBuildingUnlockWaves()
-                );
-
-                gameCycle.GameStateChanged += state => GameStateChanged?.Invoke(state);
-                gameCycle.BuildingCapacityChanged += (buildingId, capacity) =>
-                    BuildingCapacityChanged?.Invoke(buildingId, capacity);
-                gameCycle.WaveCompleted += HandleWaveCompleted;
-                gameCycle.AreaUnlocked += id => AreaUnlocked?.Invoke(id);
-                // gameCycle.WaveCompleted += waveId => WaveCompleted?.Invoke(waveId);
+                if (save != null && !TryApplySave(save))
+                {
+                    Debug.LogWarning("Uloženú hru sa nepodarilo obnoviť, začína sa nová hra.", this);
+                    UtilConfig.setFastMode(false);
+                    HintProgress.Reset();
+                    BuildSimulation();
+                    save = null;
+                }
             }
             catch (Exception exception)
             {
                 Debug.LogError($"Simulation sa nepodarilo inicializovať: {exception.Message}", this);
                 enabled = false;
+                return;
             }
+
+            restoredUnclaimedWaveResult = save != null && HasUnclaimedWaveRewards;
+            lastSnapshot = save;
+            SubscribeSaveTriggers();
+        }
+
+        private void BuildSimulation()
+        {
+            buildingNeeds.Clear();
+            availableBuildingIds.Clear();
+            LastWaveResult = null;
+            waveRewardClaimed = false;
+
+            simulation = new GameSimulation(config.needStateConfig.bottleneckThreshold);
+            simulation.NeedStateChanged += ForwardNeedStateChanged;
+
+            RegisterBuildingServices();
+            SetInitialAvailableBuildings();
+            InitializeWorkers();
+            ResourceValues.loadFromConfig();
+
+            gameCycle = new GameCycle(
+                simulation,
+                config.wave_settings.waves,
+                UtilConfig.getWaveTimer(),
+                buildingNeeds,
+                availableBuildingIds,
+                UtilConfig.getBuildingUnlockWaves()
+            );
+
+            gameCycle.GameStateChanged += state => GameStateChanged?.Invoke(state);
+            gameCycle.BuildingCapacityChanged += (buildingId, capacity) =>
+                BuildingCapacityChanged?.Invoke(buildingId, capacity);
+            gameCycle.WaveCompleted += HandleWaveCompleted;
+            gameCycle.AreaUnlocked += id => AreaUnlocked?.Invoke(id);
+            gameCycle.WaveCompletionFinished += _ => RequestSave();
+            // gameCycle.WaveCompleted += waveId => WaveCompleted?.Invoke(waveId);
         }
 
         private void Start()
         {
+            AnnounceRestoredWaveResult();
+
             GameStateChanged += state => Debug.Log($"Game state: {state}");
             NeedStateChanged += (need, state) => Debug.Log($"Need {need}: {state}");
             WaveCompleted += waveId => Debug.Log($"Wave {waveId} completed");
@@ -407,6 +474,8 @@ namespace ResortEmpire
 
             try
             {
+                // Stav pred vlnou: po páde počas vlny sa hra vráti sem (SCRUM-181).
+                RequestSave();
                 gameCycle.StartNextWave();
                 
                 if (CurrentState != GameState.WaveInProgress)
@@ -569,6 +638,7 @@ namespace ResortEmpire
         {
             simulation.UpdateFastMode();
             gameCycle.UpdateFastMode();
+            RequestSave();
         }
 
         public WaveForecast GetNextWaveForecast()
@@ -587,16 +657,340 @@ namespace ResortEmpire
             if (LastWaveResult == null || waveRewardClaimed)
                 return false;
 
-            waveRewardClaimed = true;
-            ResourceValues.addCoins(LastWaveResult.CoinsReward);
-            ResourceValues.addEnergy(LastWaveResult.EnergyReward);
+            BeginSaveBatch();
+            try
+            {
+                waveRewardClaimed = true;
+                ResourceValues.addCoins(LastWaveResult.CoinsReward);
+                ResourceValues.addEnergy(LastWaveResult.EnergyReward);
+                RequestSave();
+            }
+            finally
+            {
+                EndSaveBatch();
+            }
             return true;
         }
 
         public AreaState GetAreaState(string buildingId) => gameCycle?.GetAreaState(buildingId) ?? AreaState.Locked;
         public AreaOfferState GetAreaOfferState(string buildingId) => gameCycle?.GetAreaOfferState(buildingId) ?? AreaOfferState.None;
-        public void OpenAreaOffer(string buildingId) => gameCycle?.OpenAreaOffer(buildingId);
-        public void CloseAreaOffer(string buildingId) => gameCycle?.CloseAreaOffer(buildingId);
-        public bool UnlockAreaDebug(string buildingId) => gameCycle?.UnlockAreaDebug(buildingId) ?? false;
+
+        public void OpenAreaOffer(string buildingId)
+        {
+            gameCycle?.OpenAreaOffer(buildingId);
+            RequestSave();
+        }
+
+        public void CloseAreaOffer(string buildingId)
+        {
+            gameCycle?.CloseAreaOffer(buildingId);
+            RequestSave();
+        }
+
+        public bool UnlockAreaDebug(string buildingId)
+        {
+            bool unlocked = gameCycle?.UnlockAreaDebug(buildingId) ?? false;
+            if (unlocked)
+                RequestSave();
+            return unlocked;
+        }
+
+        // ---- Ukladanie hry medzi vlnami (SCRUM-181, FR-33, NFR-02) ----
+
+        // Posledný stav medzi vlnami. Počas vlny sa do neho zapisujú len zobrazené nápovedy,
+        // aby sa rozohraná vlna neukladala.
+        private GameSaveData lastSnapshot;
+        private int saveBatchDepth;
+        private bool savePending;
+        private bool saveTriggersSubscribed;
+        private bool restoredUnclaimedWaveResult;
+
+        private bool IsSaveOwner => ReferenceEquals(GameSaveStore.Owner, this);
+
+        private GameSaveData LoadValidSave()
+        {
+            GameSaveData save = GameSaveStore.TryRead();
+            if (save == null)
+                return null;
+
+            if (!GameSaveValidator.TryValidate(save, config, initiallyAvailableBuildingIds, out string error))
+            {
+                Debug.LogWarning($"Uložená hra je neplatná ({error}), začína sa nová hra.", this);
+                return null;
+            }
+
+            return save;
+        }
+
+        // Obnoví stav rovnakými cestami ako pri hraní: sprístupnenie a kúpa oblastí, vylepšenia,
+        // presuny Worker-ov. Pri akomkoľvek nesúlade vráti false a Awake začne novú hru.
+        private bool TryApplySave(GameSaveData save)
+        {
+            try
+            {
+                foreach (AreaSave area in save.areas)
+                {
+                    if (initiallyAvailableBuildingIds.Contains(area.buildingId) ||
+                        (AreaState)area.state == AreaState.Locked)
+                        continue;
+
+                    AreaOfferState offer = (AreaState)area.state == AreaState.Unlocked
+                        ? (AreaOfferState)area.offerState
+                        : AreaOfferState.None;
+                    if (!gameCycle.RestoreUnlockedArea(area.buildingId, offer))
+                        return false;
+                }
+
+                foreach (string buildingId in save.purchaseOrder)
+                {
+                    if (!gameCycle.TryAddPurchasedBuilding(buildingId))
+                        return false;
+                }
+
+                foreach (BuildingLevelSave building in save.buildings)
+                {
+                    while (true)
+                    {
+                        if (!gameCycle.TryGetBuildingSeats(building.buildingId, out int level, out _))
+                            return false;
+                        if (level == building.level)
+                            break;
+                        if (level > building.level || !gameCycle.TryIncreaseBuildingCapacity(building.buildingId))
+                            return false;
+                    }
+                }
+
+                var targetWorkers = new Dictionary<string, string>(StringComparer.Ordinal);
+                foreach (WorkerAssignmentSave worker in save.workers)
+                    targetWorkers[worker.buildingId] = string.IsNullOrEmpty(worker.workerId) ? null : worker.workerId;
+                if (!TryArrangeWorkers(targetWorkers))
+                    return false;
+
+                WaveCompleteResult lastResult = save.hasLastWaveResult
+                    ? GameSaveValidator.ToWaveCompleteResult(save.lastWaveResult)
+                    : null;
+                if (!gameCycle.RestoreWaveProgress(save.completedWaves, lastResult?.Summary))
+                    return false;
+
+                LastWaveResult = lastResult;
+                waveRewardClaimed = lastResult != null && save.waveRewardClaimed;
+                ResourceValues.Restore(save.coins, save.resortValue, save.energy);
+                HintProgress.Restore(save.shownHints);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Chyba pri obnove uloženej hry: {exception.Message}", this);
+                return false;
+            }
+        }
+
+        // S jedným voľným miestom sa dá cez presuny dosiahnuť každé rozmiestnenie.
+        private bool TryArrangeWorkers(Dictionary<string, string> target)
+        {
+            IReadOnlyDictionary<string, string> current = simulation.WorkerAssignments;
+            if (current == null || current.Count != target.Count)
+                return false;
+
+            var currentWorkers = new HashSet<string>(StringComparer.Ordinal);
+            foreach (var pair in current)
+            {
+                if (!target.ContainsKey(pair.Key))
+                    return false;
+                if (pair.Value != null)
+                    currentWorkers.Add(pair.Value);
+            }
+
+            var targetWorkers = new HashSet<string>(target.Values.Where(id => id != null), StringComparer.Ordinal);
+            if (!currentWorkers.SetEquals(targetWorkers))
+                return false;
+
+            for (int guard = 0; guard < 4 * target.Count + 4; guard++)
+            {
+                string hole = current.First(pair => pair.Value == null).Key;
+                string wanted = target[hole];
+
+                if (wanted != null)
+                {
+                    if (!simulation.TryMoveWorker(simulation.GetWorkerBuildingId(wanted), hole))
+                        return false;
+                    continue;
+                }
+
+                string mismatched = current.FirstOrDefault(pair => pair.Value != target[pair.Key]).Key;
+                if (mismatched == null)
+                    return true;
+                if (!simulation.TryMoveWorker(mismatched, hole))
+                    return false;
+            }
+
+            return false;
+        }
+
+        private void SubscribeSaveTriggers()
+        {
+            if (saveTriggersSubscribed)
+                return;
+
+            saveTriggersSubscribed = true;
+            ResourceValues.OnCoinsChanged += OnResourceChanged;
+            ResourceValues.OnEnergyChanged += OnResourceChanged;
+            ResourceValues.OnResortValueChanged += OnResourceChanged;
+            HintProgress.Changed += OnHintsChanged;
+            BuildingCapacityChanged += OnBuildingCapacityChangedForSave;
+            WorkerMoved += OnWorkerMovedForSave;
+        }
+
+        private void UnsubscribeSaveTriggers()
+        {
+            if (!saveTriggersSubscribed)
+                return;
+
+            saveTriggersSubscribed = false;
+            ResourceValues.OnCoinsChanged -= OnResourceChanged;
+            ResourceValues.OnEnergyChanged -= OnResourceChanged;
+            ResourceValues.OnResortValueChanged -= OnResourceChanged;
+            HintProgress.Changed -= OnHintsChanged;
+            BuildingCapacityChanged -= OnBuildingCapacityChangedForSave;
+            WorkerMoved -= OnWorkerMovedForSave;
+        }
+
+        private void OnDestroy()
+        {
+            UnsubscribeSaveTriggers();
+            if (IsSaveOwner)
+                GameSaveStore.Owner = null;
+        }
+
+        private void OnResourceChanged(int _) => RequestSave();
+        private void OnBuildingCapacityChangedForSave(string buildingId, int capacity) => RequestSave();
+        private void OnWorkerMovedForSave(string workerId, string from, string to) => RequestSave();
+
+        private void OnHintsChanged()
+        {
+            if (!CanWriteSave())
+                return;
+
+            if (!CurrentState.HasActiveWave())
+            {
+                RequestSave();
+                return;
+            }
+
+            // Počas vlny sa zapíše posledný stav medzi vlnami, len s novými nápovedami.
+            if (lastSnapshot != null)
+            {
+                lastSnapshot.shownHints = HintProgress.GetShown();
+                GameSaveStore.Write(lastSnapshot);
+            }
+        }
+
+        // Runner zničený v testoch (Edit Mode nevolá OnDestroy) ani runner po New Game nezapisuje.
+        private bool CanWriteSave()
+        {
+            if (this == null)
+            {
+                UnsubscribeSaveTriggers();
+                return false;
+            }
+
+            return IsSaveOwner && simulation != null && gameCycle != null;
+        }
+
+        private void BeginSaveBatch() => saveBatchDepth++;
+
+        private void EndSaveBatch()
+        {
+            saveBatchDepth--;
+            if (saveBatchDepth == 0 && savePending)
+            {
+                savePending = false;
+                RequestSave();
+            }
+        }
+
+        // Uloží stav, ak práve nebeží vlna. Rozohraná vlna sa neukladá (mimo rozsahu FR-33).
+        private void RequestSave()
+        {
+            if (!CanWriteSave() || CurrentState.HasActiveWave())
+                return;
+
+            if (saveBatchDepth > 0)
+            {
+                savePending = true;
+                return;
+            }
+
+            lastSnapshot = CaptureSave();
+            GameSaveStore.Write(lastSnapshot);
+        }
+
+        // Stav medzi vlnami, ktorý sa zapisuje do súboru.
+        public GameSaveData CaptureSave()
+        {
+            if (simulation == null || gameCycle == null)
+                throw new InvalidOperationException("Simulacia nie je inicializovana.");
+            if (CurrentState.HasActiveWave())
+                throw new InvalidOperationException("Rozohraná vlna sa neukladá.");
+
+            var save = new GameSaveData
+            {
+                version = GameSaveStore.CurrentVersion,
+                completedWaves = gameCycle.CurrentWaveNumber,
+                coins = ResourceValues.getCoins(),
+                energy = ResourceValues.getEnergy(),
+                resortValue = ResourceValues.getResortValue(),
+                fastMode = UtilConfig.getFastMode(),
+                shownHints = HintProgress.GetShown(),
+                hasLastWaveResult = LastWaveResult != null,
+                waveRewardClaimed = LastWaveResult != null && waveRewardClaimed
+            };
+
+            if (LastWaveResult != null)
+                save.lastWaveResult = GameSaveValidator.FromWaveCompleteResult(LastWaveResult);
+
+            foreach (string buildingId in buildingNeeds.Keys.OrderBy(id => id, StringComparer.Ordinal))
+            {
+                save.areas.Add(new AreaSave
+                {
+                    buildingId = buildingId,
+                    state = (int)gameCycle.GetAreaState(buildingId),
+                    offerState = (int)gameCycle.GetAreaOfferState(buildingId)
+                });
+
+                if (gameCycle.TryGetBuildingSeats(buildingId, out int level, out _))
+                    save.buildings.Add(new BuildingLevelSave { buildingId = buildingId, level = level });
+            }
+
+            save.purchaseOrder.AddRange(gameCycle.PurchasedBuildingOrder);
+
+            foreach (var pair in simulation.WorkerAssignments.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+                save.workers.Add(new WorkerAssignmentSave { buildingId = pair.Key, workerId = pair.Value ?? "" });
+
+            return save;
+        }
+
+        // Po načítaní s nevyzdvihnutou odmenou sa S4 a tok po vlne zopakujú ako po dobehu vlny:
+        // WaveCompleted otvorí S4, AreaUnlocked zaradí S9 pre oblasti s otvorenou ponukou.
+        private void AnnounceRestoredWaveResult()
+        {
+            if (!restoredUnclaimedWaveResult)
+                return;
+
+            restoredUnclaimedWaveResult = false;
+            if (!HasUnclaimedWaveRewards)
+                return;
+
+            WaveCompleted?.Invoke(LastWaveResult.WaveId);
+
+            foreach (string buildingId in buildingNeeds.Keys.ToList())
+            {
+                if (GetAreaState(buildingId) == AreaState.Unlocked &&
+                    GetAreaOfferState(buildingId) == AreaOfferState.Open)
+                {
+                    AreaUnlocked?.Invoke(buildingId);
+                }
+            }
+        }
     }
 }
