@@ -475,6 +475,72 @@ namespace ResortEmpire
         }
 #endif
 
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        // Demo controls (SCRUM-190), only in the Editor and in development builds.
+        // They play waves with the same steps as Update, only without waiting for real time.
+        private const int MaxDemoStepsPerWave = 100000;
+
+        // Plays the running wave to its end at once. S4 then opens as after a normal wave.
+        public bool FinishWaveForDemo()
+        {
+            if (gameCycle == null || simulation == null || simulation.IsPaused ||
+                CurrentState != GameState.WaveInProgress)
+            {
+                return false;
+            }
+
+            accumulatedTime = 0f;
+
+            for (int step = 0; step < MaxDemoStepsPerWave && CurrentState == GameState.WaveInProgress; step++)
+            {
+                gameCycle.UpdateStep();
+                Ticked?.Invoke();
+            }
+
+            return CurrentState != GameState.WaveInProgress;
+        }
+
+        // Plays waves up to the end of the given wave. Rewards of the waves before it are
+        // claimed on the way; the reward of the given wave waits on S4, so the game goes on
+        // with S4, S5 and S9 as after a wave played by hand.
+        public bool SkipToEndOfWaveForDemo(int waveId)
+        {
+            if (gameCycle == null || simulation == null || simulation.IsPaused)
+                return false;
+
+            bool skipped = false;
+
+            // Each wave takes two passes: one starts it, the next one plays it to its end.
+            for (int pass = 0; pass < 2 * waveId + 2; pass++)
+            {
+                if (CurrentState == GameState.WaveInProgress)
+                {
+                    if (ActiveWaveId > waveId || !FinishWaveForDemo())
+                        return skipped;
+
+                    skipped = true;
+                    continue;
+                }
+
+                if (CurrentState != GameState.AwaitingWave ||
+                    (LastWaveResult != null && LastWaveResult.WaveId >= waveId))
+                {
+                    return skipped;
+                }
+
+                if (HasUnclaimedWaveRewards)
+                    ClaimWaveRewards();
+
+                StartNextWave();
+
+                if (CurrentState != GameState.WaveInProgress)
+                    return skipped;
+            }
+
+            return skipped;
+        }
+#endif
+
         private static bool TryParseNeed(string value, out NeedType need)
         {
             switch (value?.Trim().ToLowerInvariant())
