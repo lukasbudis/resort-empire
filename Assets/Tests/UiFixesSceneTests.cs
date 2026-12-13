@@ -197,6 +197,54 @@ public class UiFixesSceneTests
         Assert.AreEqual("WAVE 1: ALL GUESTS ARRIVED", header.text);
     }
 
+    // Item 8: the Speed Up button catches taps a little around itself (raycast padding),
+    // but not as far as the next row.
+    [UnityTest]
+    public IEnumerator SpeedUpButtonHasALargerTapArea()
+    {
+        PlayWave();
+        yield return null;
+        // Claim through S4, so S4 and its dimmed background are hidden as in the game.
+        ((Button)Field(View("WaveCompleteScreenView"), "claimButton")).onClick.Invoke();
+        Assert.IsFalse(runner.HasUnclaimedWaveRewards);
+        yield return null;
+        runner.StartNextWave();
+        for (int step = 0; step < MaxStepsPerWave && runner.CurrentState == GameState.WaveInProgress &&
+             runner.GetNeedsPanelData().Rows.Single(r => r.Need == NeedType.Drinks).Status != NeedRowStatus.Bottleneck; step++)
+            cycle.UpdateStep();
+        Assert.AreEqual(NeedRowStatus.Bottleneck, runner.GetNeedsPanelData().Rows.Single(r => r.Need == NeedType.Drinks).Status);
+        runner.PauseSimulation();
+
+        Component panel = View("NeedsPanel");
+        panel.GetType().GetMethod("Render", Members).Invoke(panel, null);
+        yield return null;
+
+        Component drinks = ((IEnumerable)Field(panel, "slots")).Cast<Component>()
+            .Single(s => s != null && s.gameObject.activeInHierarchy && (NeedType)Field(s, "need") == NeedType.Drinks);
+        var button = (Button)Field(drinks, "speedUpButton");
+        Assert.IsTrue(button.gameObject.activeInHierarchy, "Speed Up is not offered in BOTTLENECK.");
+        var rect = (RectTransform)button.transform;
+        Rect r = rect.rect;
+
+        Assert.AreSame(button.gameObject, HitAt(rect, r.center), "A tap on Speed Up misses it.");
+        Assert.AreSame(button.gameObject, HitAt(rect, new Vector2(r.center.x, r.yMax + 15f)), "A tap just above Speed Up misses it.");
+        Assert.AreSame(button.gameObject, HitAt(rect, new Vector2(r.xMin - 5f, r.center.y)), "A tap just left of Speed Up misses it.");
+        Assert.AreSame(button.gameObject, HitAt(rect, new Vector2(r.center.x, r.yMin - 5f)), "A tap just below Speed Up misses it.");
+        Assert.AreNotSame(button.gameObject, HitAt(rect, new Vector2(r.center.x, r.yMin - 12f)), "Speed Up reaches below its row.");
+        Assert.AreNotSame(button.gameObject, HitAt(rect, new Vector2(r.center.x, r.yMax + 26f)), "Speed Up covers the counter.");
+    }
+
+    private static GameObject HitAt(RectTransform rect, Vector2 localPoint)
+    {
+        Canvas canvas = rect.GetComponentInParent<Canvas>().rootCanvas;
+        Camera cam = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        Vector2 screen = RectTransformUtility.WorldToScreenPoint(cam, rect.TransformPoint(localPoint));
+        var results = new System.Collections.Generic.List<UnityEngine.EventSystems.RaycastResult>();
+        var data = new UnityEngine.EventSystems.PointerEventData(UnityEngine.EventSystems.EventSystem.current) { position = screen };
+        UnityEngine.EventSystems.EventSystem.current.RaycastAll(data, results);
+        return results.Count > 0 ? results[0].gameObject : null;
+    }
+
     private void PlayWave()
     {
         runner.StartNextWave();
