@@ -7,7 +7,10 @@ using UnityEngine.InputSystem;
 // Logika (suma, 2 s, skrytie) je v EnergyShortageNotice, tu je len zobrazenie.
 // Sedí v NeedsPanel/Content ako posledné dieťa, aby bola nad všetkými riadkami.
 // Pivot `bubble` je na špičke trojuholníka (stred dole), špička ukazuje rovno na tlačidlo.
-// Bublina neblokuje raycasty: ťuknutie kamkoľvek ju zavrie a zároveň prejde ďalej.
+// Ťuknutie kamkoľvek bublinu zavrie. Mimo bubliny prejde ďalej (napr. otvorí S3),
+// na bubline nie: telo a chvost (Raycast Target) ho zachytia, takže sa len zavrie.
+// EventSystem má poradie -1000, beží teda skôr: pri stlačení vyberie cieľ, kým bublina
+// ešte blokuje ťuknutia, a až potom ju Update tohto skriptu skryje.
 public class EnergyShortagePopup : MonoBehaviour
 {
     [SerializeField] private CanvasGroup group;
@@ -48,9 +51,10 @@ public class EnergyShortagePopup : MonoBehaviour
         if (!IsVisible)
             return;
 
-        // Ťuknutie (stlačenie) kamkoľvek. Klik tlačidla prichádza až pri pustení,
-        // takže ťuk, ktorý bublinu otvoril, ju hneď nezavrie.
-        if (Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
+        // Ťuknutie (stlačenie) kamkoľvek. Klik tlačidla prichádza až pri pustení, no pri rýchlom
+        // ťuknutí na telefóne môže stlačenie aj pustenie prísť v jednom snímku; v snímku,
+        // v ktorom sa bublina ukázala, sa stlačenie preto ignoruje, inak by hneď zmizla.
+        if (Time.frameCount != shownFrame && Pointer.current != null && Pointer.current.press.wasPressedThisFrame)
         {
             notice.Hide();
             return;
@@ -111,7 +115,7 @@ public class EnergyShortagePopup : MonoBehaviour
         {
             group.alpha = visible ? 1f : 0f;
             group.interactable = false;
-            group.blocksRaycasts = false;
+            group.blocksRaycasts = visible;
         }
 
         if (messageText != null)

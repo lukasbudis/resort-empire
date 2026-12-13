@@ -52,10 +52,11 @@ namespace ResortEmpire
             var notice = new EnergyShortageNotice();
             notice.Show(NeedType.Food, 3, 1);
 
-            notice.Advance(1.9f);
+            // 1.5 + 0.5 is exact in float; 1.9 + 0.1 would leave 2e-8 s and keep the notice open.
+            notice.Advance(1.5f);
             Assert.IsTrue(notice.IsVisible);
 
-            notice.Advance(0.1f);
+            notice.Advance(0.5f);
             Assert.IsFalse(notice.IsVisible);
             Assert.AreEqual(0, notice.MissingEnergy);
         }
