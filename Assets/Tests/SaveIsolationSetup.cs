@@ -62,7 +62,12 @@ public sealed class SaveFileIsolationAttribute : Attribute, ITestAction
     {
         // Najprv presmerovanie, až potom mazanie: Delete bez neho by zmazal skutočnú uloženú hru.
         TestSaveDirectory.Ensure();
-        GameSaveStore.Delete();
+
+        // Unity Test Framework volá BeforeTest až po [UnitySetUp]. Test, ktorý si v ňom už
+        // načítal scénu v Play Mode, má vtedy na disku vlastnú uloženú hru a tú mu nemažeme;
+        // začína s čistým priečinkom vďaka AfterTest predchádzajúceho testu.
+        if (!UnityEngine.Application.isPlaying)
+            GameSaveStore.Delete();
     }
 
     public void AfterTest(ITest test)
