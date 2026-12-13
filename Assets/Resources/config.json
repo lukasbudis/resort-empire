@@ -23,6 +23,10 @@
             { "rating": 6, "energy": 5 }
         ]
     },
+    "hint_settings": {
+        "bottleneck_hint_delay": 10.0,
+        "hint_duration": 8.0
+    },
     "buildings": [
         {
             "id": "Reception",

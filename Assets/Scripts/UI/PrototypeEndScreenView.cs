@@ -34,6 +34,19 @@ public sealed class PrototypeEndScreenView : MonoBehaviour
             newGameButton.onClick.RemoveListener(StartNewGame);
     }
 
+    // Hra načítaná po 8. vlne s už vyzdvihnutou odmenou: tok po vlne sa neopakuje,
+    // preto sa koncová obrazovka ukáže hneď (SCRUM-181).
+    private void Start()
+    {
+        if (runner != null &&
+            runner.CurrentState == GameState.AllWavesCompleted &&
+            !runner.HasUnclaimedWaveRewards &&
+            content != null)
+        {
+            content.SetActive(true);
+        }
+    }
+
     private void ShowIfGameEnded()
     {
         if (runner == null)
@@ -54,7 +67,20 @@ public sealed class PrototypeEndScreenView : MonoBehaviour
         if (runner == null || runner.CurrentState != GameState.AllWavesCompleted)
             return;
 
+        // Zmaže uloženú hru a vynuluje statický stav ešte pred načítaním scény (SCRUM-181).
+        GameSaveStore.ResetForNewGame();
+
         int sceneIndex = SceneManager.GetActiveScene().buildIndex;
+
+#if UNITY_EDITOR
+        // V Editore môže scéna bežať aj mimo Build Settings (napríklad pri testoch).
+        if (sceneIndex < 0)
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.LoadSceneInPlayMode(
+                SceneManager.GetActiveScene().path, new LoadSceneParameters(LoadSceneMode.Single));
+            return;
+        }
+#endif
 
         if (sceneIndex < 0)
         {

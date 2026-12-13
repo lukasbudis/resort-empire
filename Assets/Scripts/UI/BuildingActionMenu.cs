@@ -16,6 +16,8 @@ public class BuildingActionMenu : MonoBehaviour
     [Header("Obrazovky")]
     [SerializeField] private WorkerAllocationScreen allocationScreen;
     [SerializeField] private UpgradeSuggestionScreen upgradeScreen;
+    [Tooltip("S9; when empty, it is found in the scene.")]
+    [SerializeField] private AreaPurchaseScreenView areaPurchaseScreen;
 
     [Header("Menu")]
     [SerializeField] private TMP_Text titleText;
@@ -40,14 +42,20 @@ public class BuildingActionMenu : MonoBehaviour
 
     public bool IsOpen => buildingId != null;
 
-    // True while the menu, S3 or S5 covers the map, so another tap on a building is ignored.
+    // True while the menu, S3, S5, S9 or S4 covers the map, so another tap on a building is ignored.
+    // S4 is open exactly while the wave rewards wait for Claim (SCRUM-183).
     public bool IsAnyScreenOpen =>
         IsOpen
         || (allocationScreen != null && allocationScreen.IsOpen)
-        || (upgradeScreen != null && upgradeScreen.IsOpen);
+        || (upgradeScreen != null && upgradeScreen.IsOpen)
+        || (areaPurchaseScreen != null && areaPurchaseScreen.IsOpen)
+        || (runner != null && runner.HasUnclaimedWaveRewards);
 
     private void Awake()
     {
+        if (areaPurchaseScreen == null)
+            areaPurchaseScreen = FindFirstObjectByType<AreaPurchaseScreenView>(FindObjectsInactive.Include);
+
         if (content != null)
             content.SetActive(false);
     }

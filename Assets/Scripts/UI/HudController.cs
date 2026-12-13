@@ -28,7 +28,9 @@ public class HudController : MonoBehaviour
             Debug.LogError("WorkerPlacement nie je priradený v Inspectore.");
             return;
         }
-        SetFastMode(false);
+        // SimulationRunner.Awake už obnovil uloženú hru (SCRUM-181): fast mode aj rozmiestnenie
+        // Worker-ov sa berú z neho, nie z počiatočnej konfigurácie.
+        SetFastMode(UtilConfig.getFastMode());
     workerPlacement.Apply(config);
     }
 

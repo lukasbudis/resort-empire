@@ -21,7 +21,8 @@ public class NeedsPanel : MonoBehaviour
     [SerializeField] private SimulationRunner runner;
     [SerializeField] private GameObject content;
     [SerializeField] private TMP_Text headerText;
-    [SerializeField] private string headerFormat = "WAVE {0} IN PROGRESS";
+    [SerializeField] private string headerFormat = NeedsPanelPresenter.InProgressHeaderFormat;
+    [SerializeField] private string allGuestsArrivedFormat = NeedsPanelPresenter.AllGuestsArrivedHeaderFormat;
 
     // FR-37: tapping a need opens S3 for the building that serves it.
     [SerializeField] private WorkerAllocationScreen allocationScreen;
@@ -212,7 +213,8 @@ public class NeedsPanel : MonoBehaviour
             return;
 
         if (headerText != null)
-            headerText.SetText(string.Format(headerFormat, data.WaveId));
+            headerText.SetText(NeedsPanelPresenter.FormatHeader(data.WaveId, runner.AllGuestsArrived,
+                headerFormat, allGuestsArrivedFormat));
 
         int speedUpCost = UtilConfig.getSpeedUpCost();
 

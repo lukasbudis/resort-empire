@@ -19,6 +19,17 @@ public static class ResourceValues
         OnEnergyChanged?.Invoke(currentEnergy);
     }
 
+    // Načítanie uloženej hry (SCRUM-181). Záporné hodnoty sa orežú na nulu.
+    public static void Restore(int coins, int resortValueAmount, int energy)
+    {
+        currentCoins = Math.Max(0, coins);
+        resortValue = Math.Max(0, resortValueAmount);
+        currentEnergy = Math.Max(0, energy);
+        OnCoinsChanged?.Invoke(currentCoins);
+        OnResortValueChanged?.Invoke(resortValue);
+        OnEnergyChanged?.Invoke(currentEnergy);
+    }
+
     // FR-41: Energy nemá strop a nikdy neklesne pod nulu.
     public static int getEnergy()
     {
