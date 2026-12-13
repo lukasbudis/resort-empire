@@ -67,6 +67,13 @@ public sealed class PrototypeEndScreenView : MonoBehaviour
         if (runner == null || runner.CurrentState != GameState.AllWavesCompleted)
             return;
 
+        RestartFromZero();
+    }
+
+    // Nová hra od 1. vlny: zmaže uloženú hru, vynuluje statický stav a načíta scénu znova.
+    // Volá ju New Game na konci hry a klávesová skratka dema (DemoControls).
+    public static void RestartFromZero()
+    {
         // Zmaže uloženú hru a vynuluje statický stav ešte pred načítaním scény (SCRUM-181).
         GameSaveStore.ResetForNewGame();
 
@@ -84,7 +91,7 @@ public sealed class PrototypeEndScreenView : MonoBehaviour
 
         if (sceneIndex < 0)
         {
-            Debug.LogError("Aktuálna scéna nie je zahrnutá v Build Settings.", this);
+            Debug.LogError("Aktuálna scéna nie je zahrnutá v Build Settings.");
             return;
         }
 
