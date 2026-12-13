@@ -195,6 +195,64 @@ namespace ResortEmpire
             Assert.AreEqual(0, row.BoostSecondsLeft);
         }
 
+        [TestCase(NeedRowStatus.InProgress)]
+        [TestCase(NeedRowStatus.Done)]
+        [TestCase(NeedRowStatus.Recovering)]
+        public void SpeedUpPreview_Offer_ShowsBottleneckWithOfferAndKeepsCounts(NeedRowStatus status)
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, status);
+
+            NeedRowData preview = NeedsPanelPresenter.ApplySpeedUpPreview(row, SpeedUpDisplay.Offer);
+
+            Assert.AreEqual(NeedRowStatus.Bottleneck, preview.Status);
+            Assert.AreEqual(SpeedUpDisplay.Offer, preview.SpeedUp);
+            Assert.AreEqual(NeedType.Food, preview.Need);
+            Assert.AreEqual(2, preview.Served);
+            Assert.AreEqual(6, preview.Total);
+        }
+
+        [Test]
+        public void SpeedUpPreview_Offer_IgnoresBoostAlreadyUsedThisWave()
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, NeedRowStatus.Bottleneck, 0f, true);
+
+            NeedRowData preview = NeedsPanelPresenter.ApplySpeedUpPreview(row, SpeedUpDisplay.Offer);
+
+            Assert.AreEqual(SpeedUpDisplay.Offer, preview.SpeedUp);
+        }
+
+        [Test]
+        public void SpeedUpPreview_Running_ShowsCountdownAndKeepsStatus()
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, NeedRowStatus.InProgress);
+
+            NeedRowData preview = NeedsPanelPresenter.ApplySpeedUpPreview(row, SpeedUpDisplay.Running, 7.2f);
+
+            Assert.AreEqual(SpeedUpDisplay.Running, preview.SpeedUp);
+            Assert.AreEqual(8, preview.BoostSecondsLeft);
+            Assert.AreEqual(NeedRowStatus.InProgress, preview.Status);
+        }
+
+        [Test]
+        public void SpeedUpPreview_RunningWithNoTimeLeft_HidesButton()
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, NeedRowStatus.Bottleneck);
+
+            NeedRowData preview = NeedsPanelPresenter.ApplySpeedUpPreview(row, SpeedUpDisplay.Running, -1f);
+
+            Assert.AreEqual(SpeedUpDisplay.Hidden, preview.SpeedUp);
+        }
+
+        [Test]
+        public void SpeedUpPreview_Hidden_ReturnsRowUnchanged()
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, NeedRowStatus.Bottleneck, 3f, true);
+
+            NeedRowData preview = NeedsPanelPresenter.ApplySpeedUpPreview(row, SpeedUpDisplay.Hidden);
+
+            Assert.AreEqual(row, preview);
+        }
+
         [Test]
         public void Build_PassesBoostStatePerNeed()
         {

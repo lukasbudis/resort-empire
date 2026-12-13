@@ -59,6 +59,9 @@ public class NeedRow : MonoBehaviour
     // (need, tlačidlo): bublina pri nedostatku Energy vychádza z tlačidla.
     public event Action<NeedType, RectTransform> SpeedUpTapped;
 
+    // Miesto tlačidla Speed Up, aj keď je skryté (bublina sa ukladá nad neho).
+    public RectTransform SpeedUpAnchor => speedUpButton != null ? (RectTransform)speedUpButton.transform : null;
+
     private void Awake()
     {
         if (tapButton != null)

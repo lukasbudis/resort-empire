@@ -148,6 +148,24 @@ namespace ResortEmpire
             return new NeedsPanelData(waveId, rows);
         }
 
+        // Testovací náhľad (NeedsPanel, ContextMenu): mení len to, ako riadok vyzerá,
+        // simulácia ani Energy sa nemenia. Offer ukáže riadok ako BOTTLENECK s ponukou,
+        // Running ukáže odpočet so zadaným zostávajúcim časom.
+        public static NeedRowData ApplySpeedUpPreview(NeedRowData row, SpeedUpDisplay preview,
+            float boostRemainingSeconds = 0f)
+        {
+            switch (preview)
+            {
+                case SpeedUpDisplay.Offer:
+                    return new NeedRowData(row.Need, row.Served, row.Total, NeedRowStatus.Bottleneck);
+                case SpeedUpDisplay.Running:
+                    return new NeedRowData(row.Need, row.Served, row.Total, row.Status,
+                        Math.Max(0f, boostRemainingSeconds), true);
+                default:
+                    return row;
+            }
+        }
+
         public static NeedRowStatus ToStatus(NeedState state)
         {
             switch (state)

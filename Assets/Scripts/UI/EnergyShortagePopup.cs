@@ -20,6 +20,7 @@ public class EnergyShortagePopup : MonoBehaviour
     [SerializeField] private float gap = 4f;
 
     private EnergyShortageNotice notice;
+    private int shownFrame;
 
     public bool IsVisible => notice != null && notice.IsVisible;
 
@@ -55,7 +56,10 @@ public class EnergyShortagePopup : MonoBehaviour
             return;
         }
 
-        notice.Advance(Time.unscaledDeltaTime);
+        // Prvý snímok po zobrazení sa neráta (kontextové menu v editore zastaví hru,
+        // ďalší snímok by inak dostal celý čas, kým bolo menu otvorené).
+        if (Time.frameCount > shownFrame + 1)
+            notice.Advance(Time.unscaledDeltaTime);
     }
 
     public void Show(NeedType need, RectTransform anchor, int cost, int energy)
@@ -64,6 +68,8 @@ public class EnergyShortagePopup : MonoBehaviour
 
         if (!notice.Show(need, cost, energy))
             return;
+
+        shownFrame = Time.frameCount;
 
         PlaceAbove(anchor);
     }
@@ -110,17 +116,5 @@ public class EnergyShortagePopup : MonoBehaviour
 
         if (messageText != null)
             messageText.SetText(visible ? string.Format(messageFormat, notice.MissingEnergy) : string.Empty);
-    }
-
-    [ContextMenu("Test: ukáž bublinu (chýbajú 2)")]
-    private void TestShow()
-    {
-        if (!Application.isPlaying)
-        {
-            Debug.LogError("Bublinu možno otestovať len v Play mode.", this);
-            return;
-        }
-
-        notice.Show(NeedType.Food, 3, 1);
     }
 }
