@@ -120,6 +120,33 @@ public class EnergySettingsConfig
     }
 }
 
+// NFR-09: nápovedy prvého hrania. Sekcia je voliteľná; JsonUtility pri chýbajúcej
+// sekcii vytvorí inštanciu s týmito predvolenými hodnotami.
+[Serializable]
+public class HintSettingsConfig
+{
+    // Koľko sekúnd simulácie čaká nápoveda k prvému bottlenecku na presun Worker-a.
+    public float bottleneck_hint_delay = 10f;
+    // Koľko sekúnd reálneho času ostane nápoveda na obrazovke.
+    public float hint_duration = 8f;
+
+    public void Validate()
+    {
+        if (float.IsNaN(bottleneck_hint_delay) || float.IsInfinity(bottleneck_hint_delay) ||
+            bottleneck_hint_delay < 0f)
+            throw new ArgumentOutOfRangeException(nameof(bottleneck_hint_delay),
+                "hint_settings.bottleneck_hint_delay cannot be negative.");
+        if (float.IsNaN(hint_duration) || float.IsInfinity(hint_duration) || hint_duration <= 0f)
+            throw new ArgumentOutOfRangeException(nameof(hint_duration),
+                "hint_settings.hint_duration must be greater than zero.");
+    }
+
+    public override string ToString()
+    {
+        return $"HintSettingsConfig [bottleneck_hint_delay: {bottleneck_hint_delay}, hint_duration: {hint_duration}]";
+    }
+}
+
 [Serializable]
 public class LevelConfig
 {
@@ -220,6 +247,7 @@ public class MainConfig
     public NeedStateConfig needStateConfig;
     public ResourceConfig resourceConfig;
     public EnergySettingsConfig energy_settings;
+    public HintSettingsConfig hint_settings;
     public BuildingsConfig[] buildings;
     public WorkerInitialState[] workers;
     public WaveSettingsConfig wave_settings;
@@ -252,9 +280,17 @@ public class FastModeEnergySettings
 }
 
 [Serializable]
+public class FastModeHintSettings
+{
+    // 0 alebo chýbajúca hodnota znamená, že platí hodnota z config.json.
+    public float bottleneck_hint_delay;
+}
+
+[Serializable]
 public class FastModeConfig
 {
     public FastModeBuildings[] buildings;
     public FastModeWaveSettings wave_settings;
     public FastModeEnergySettings energy_settings;
+    public FastModeHintSettings hint_settings;
 }
