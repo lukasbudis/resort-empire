@@ -192,6 +192,75 @@ namespace ResortEmpire
             Assert.AreEqual(2, runner.GetNextWaveForecast().WaveId);
         }
 
+        // After a reload with an unclaimed reward S9 is offered only for the area that this very
+        // wave unlocked, as in a game that was not interrupted.
+        [Test]
+        public void ReloadOffersOnlyTheAreaUnlockedByTheLastWave()
+        {
+            SimulationRunner first = CreateRunner();
+            int unlockWave = UtilConfig.getBuildingUnlockWave("Pool");
+            for (int wave = 1; wave <= unlockWave; wave++)
+                PlayWave(first);
+            Assert.AreEqual(AreaState.Unlocked, first.GetAreaState("Pool"));
+            Assert.AreEqual(AreaOfferState.Open, first.GetAreaOfferState("Pool"));
+
+            SimulationRunner second = KillAndReload();
+            var offered = new List<string>();
+            second.AreaUnlocked += offered.Add;
+            typeof(SimulationRunner).GetMethod("Start", Members).Invoke(second, null);
+            CollectionAssert.AreEqual(new[] { "Pool" }, offered, "The Pool offer is lost with the reload.");
+
+            // The player leaves the offer unanswered and plays one more wave.
+            PlayWave(second);
+            Assert.AreEqual(AreaOfferState.Open, second.GetAreaOfferState("Pool"));
+
+            SimulationRunner third = KillAndReload();
+            var announced = new List<int>();
+            var offeredAgain = new List<string>();
+            third.WaveCompleted += announced.Add;
+            third.AreaUnlocked += offeredAgain.Add;
+            typeof(SimulationRunner).GetMethod("Start", Members).Invoke(third, null);
+
+            CollectionAssert.AreEqual(new[] { unlockWave + 1 }, announced);
+            CollectionAssert.IsEmpty(offeredAgain, "An area unlocked by an older wave is offered as new.");
+            Assert.AreEqual(AreaState.Unlocked, third.GetAreaState("Pool"));
+        }
+
+        // A listener that changes saved state while the wave is being completed (the hint of the
+        // first bottleneck does that) must not leave a file on the disk that the next start rejects.
+        [Test]
+        public void ChangeDuringWaveCompletionNeverWritesAnInvalidSave()
+        {
+            SimulationRunner runner = CreateRunner();
+            MainConfig config = UtilConfig.getConfig();
+            string[] startingBuildings = { "Reception", "Restaurant", "BeachBar" };
+            var errors = new List<string>();
+            int checks = 0;
+            runner.GameStateChanged += state =>
+            {
+                if (state != GameState.AwaitingWave)
+                    return;
+
+                HintProgress.MarkShown(HintProgress.FirstBottleneck);
+                GameSaveData onDisk = GameSaveStore.TryRead();
+                checks++;
+                if (onDisk == null)
+                    errors.Add("no save");
+                else if (!GameSaveValidator.TryValidate(onDisk, config, startingBuildings, out string error))
+                    errors.Add(error);
+            };
+
+            PlayWave(runner);
+
+            Assert.AreEqual(1, checks, "The wave did not end.");
+            CollectionAssert.IsEmpty(errors, "The save on the disk was invalid in the middle of the wave completion.");
+
+            SimulationRunner reloaded = KillAndReload();
+            Assert.AreEqual(1, reloaded.LastWaveResult.WaveId);
+            Assert.IsTrue(reloaded.HasUnclaimedWaveRewards);
+            Assert.IsTrue(HintProgress.HasShown(HintProgress.FirstBottleneck), "The hint shown at the end of the wave is not saved.");
+        }
+
         [Test]
         public void UnclaimedRewardSurvivesAReloadAndIsPaidExactlyOnce()
         {
