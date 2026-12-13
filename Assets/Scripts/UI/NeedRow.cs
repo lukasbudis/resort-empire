@@ -42,21 +42,39 @@ public class NeedRow : MonoBehaviour
     [Header("Ťuknutie otvorí S3 (FR-37)")]
     [SerializeField] private Button tapButton;
 
+    // Druhý riadok vpravo. Tlačidlo je dieťa riadku, takže ťuknutie naň S3 neotvorí.
+    [Header("Speed Up (FR-39)")]
+    [SerializeField] private CanvasGroup speedUpGroup;
+    [SerializeField] private Button speedUpButton;
+    [SerializeField] private TMP_Text speedUpCostText;
+    [SerializeField] private CanvasGroup boostTimerGroup;
+    [SerializeField] private TMP_Text boostTimerText;
+    [SerializeField] private string boostTimerFormat = "{0}s";
+
     private NeedType need;
     private bool bound;
 
     public event Action<NeedType> Tapped;
 
+    // (need, tlačidlo): bublina pri nedostatku Energy vychádza z tlačidla.
+    public event Action<NeedType, RectTransform> SpeedUpTapped;
+
     private void Awake()
     {
         if (tapButton != null)
             tapButton.onClick.AddListener(OnTapped);
+
+        if (speedUpButton != null)
+            speedUpButton.onClick.AddListener(OnSpeedUpTapped);
     }
 
     private void OnDestroy()
     {
         if (tapButton != null)
             tapButton.onClick.RemoveListener(OnTapped);
+
+        if (speedUpButton != null)
+            speedUpButton.onClick.RemoveListener(OnSpeedUpTapped);
     }
 
     private void OnTapped()
@@ -65,7 +83,13 @@ public class NeedRow : MonoBehaviour
             Tapped?.Invoke(need);
     }
 
-    public void Bind(NeedRowData data, NeedVisual visual, bool? hasWorker = null)
+    private void OnSpeedUpTapped()
+    {
+        if (bound)
+            SpeedUpTapped?.Invoke(need, (RectTransform)speedUpButton.transform);
+    }
+
+    public void Bind(NeedRowData data, NeedVisual visual, bool? hasWorker = null, int speedUpCost = 0)
     {
         need = data.Need;
         bound = true;
@@ -115,6 +139,36 @@ public class NeedRow : MonoBehaviour
 
         if (frame != null)
             frame.color = GetFrameColor(data);
+
+        BindSpeedUp(data, speedUpCost);
+    }
+
+    // Tlačidlo vyzerá rovnako, aj keď Energy nestačí (FR-41 rieši bublina po ťuknutí).
+    private void BindSpeedUp(NeedRowData data, int speedUpCost)
+    {
+        SetVisible(speedUpGroup, data.SpeedUp == SpeedUpDisplay.Offer);
+        SetVisible(boostTimerGroup, data.SpeedUp == SpeedUpDisplay.Running);
+
+        if (speedUpCostText != null)
+            speedUpCostText.SetText(speedUpCost.ToString());
+
+        if (boostTimerText != null)
+        {
+            boostTimerText.SetText(data.SpeedUp == SpeedUpDisplay.Running
+                ? string.Format(boostTimerFormat, data.BoostSecondsLeft)
+                : string.Empty);
+        }
+    }
+
+    // Skrytie cez CanvasGroup, nie SetActive, aby sa riadok nehýbal.
+    private static void SetVisible(CanvasGroup group, bool visible)
+    {
+        if (group == null)
+            return;
+
+        group.alpha = visible ? 1f : 0f;
+        group.interactable = visible;
+        group.blocksRaycasts = visible;
     }
 
     private Color GetColor(NeedRowStatus status)

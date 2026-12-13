@@ -12,6 +12,14 @@ namespace ResortEmpire
         Done
     }
 
+    // What the Speed Up spot on the second line of a row shows (FR-39).
+    public enum SpeedUpDisplay
+    {
+        Hidden,
+        Offer,
+        Running
+    }
+
     public readonly struct NeedRowData
     {
         public NeedType Need { get; }
@@ -19,6 +27,28 @@ namespace ResortEmpire
         public int Total { get; }
         public NeedRowStatus Status { get; }
         public float BoostRemainingSeconds { get; }
+        public bool BoostUsed { get; }
+
+        // FR-39: offered in BOTTLENECK and RECOVERING until the building's boost is used this wave;
+        // a running boost shows its countdown instead, even after the need leaves those states.
+        public SpeedUpDisplay SpeedUp
+        {
+            get
+            {
+                if (BoostRemainingSeconds > 0f)
+                    return SpeedUpDisplay.Running;
+
+                if (BoostUsed)
+                    return SpeedUpDisplay.Hidden;
+
+                return Status == NeedRowStatus.Bottleneck || Status == NeedRowStatus.Recovering
+                    ? SpeedUpDisplay.Offer
+                    : SpeedUpDisplay.Hidden;
+            }
+        }
+
+        // Whole seconds for the countdown, rounded up so the last second shows 1, not 0.
+        public int BoostSecondsLeft => (int)Math.Ceiling(Math.Max(0f, BoostRemainingSeconds));
 
         // Ocean View is the premium need (Bungalows, DICTIONARY).
         public bool IsPremium => Need == NeedType.OceanView;
@@ -29,7 +59,7 @@ namespace ResortEmpire
             : Math.Min(1f, Math.Max(0f, Served / (float)Total));
 
         public NeedRowData(NeedType need, int served, int total, NeedRowStatus status,
-            float boostRemainingSeconds = 0f)
+            float boostRemainingSeconds = 0f, bool boostUsed = false)
         {
             if (served < 0)
                 throw new ArgumentOutOfRangeException(nameof(served));
@@ -42,6 +72,7 @@ namespace ResortEmpire
             Total = total;
             Status = status;
             BoostRemainingSeconds = boostRemainingSeconds;
+            BoostUsed = boostUsed || boostRemainingSeconds > 0f;
         }
     }
 
@@ -81,7 +112,8 @@ namespace ResortEmpire
             IReadOnlyDictionary<NeedType, int> demand,
             IReadOnlyDictionary<NeedType, int> served,
             IReadOnlyDictionary<NeedType, NeedState> states,
-            Func<NeedType, float> getBoostRemainingSeconds = null)
+            Func<NeedType, float> getBoostRemainingSeconds = null,
+            Func<NeedType, bool> isBoostUsed = null)
         {
             if (demand == null)
                 throw new ArgumentNullException(nameof(demand));
@@ -106,7 +138,8 @@ namespace ResortEmpire
                     : NeedState.Ok;
 
                 rows.Add(new NeedRowData(need, servedCount, total, ToStatus(state),
-                    getBoostRemainingSeconds?.Invoke(need) ?? 0f));
+                    getBoostRemainingSeconds?.Invoke(need) ?? 0f,
+                    isBoostUsed?.Invoke(need) ?? false));
             }
 
             if (rows.Count != demand.Count)

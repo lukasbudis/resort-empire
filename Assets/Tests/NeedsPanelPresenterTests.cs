@@ -162,5 +162,56 @@ namespace ResortEmpire
             Assert.Throws<ArgumentOutOfRangeException>(() =>
                 new NeedRowData(NeedType.Food, 0, -1, NeedRowStatus.InProgress));
         }
+
+        [TestCase(NeedRowStatus.InProgress, SpeedUpDisplay.Hidden)]
+        [TestCase(NeedRowStatus.Bottleneck, SpeedUpDisplay.Offer)]
+        [TestCase(NeedRowStatus.Recovering, SpeedUpDisplay.Offer)]
+        [TestCase(NeedRowStatus.Done, SpeedUpDisplay.Hidden)]
+        public void SpeedUp_UnusedBoost_IsOfferedOnlyInBottleneckAndRecovering(
+            NeedRowStatus status, SpeedUpDisplay expected)
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, status);
+
+            Assert.AreEqual(expected, row.SpeedUp);
+        }
+
+        [TestCase(NeedRowStatus.InProgress)]
+        [TestCase(NeedRowStatus.Bottleneck)]
+        [TestCase(NeedRowStatus.Recovering)]
+        public void SpeedUp_RunningBoost_ShowsCountdownInAnyState(NeedRowStatus status)
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, status, 12.3f, true);
+
+            Assert.AreEqual(SpeedUpDisplay.Running, row.SpeedUp);
+            Assert.AreEqual(13, row.BoostSecondsLeft);
+        }
+
+        [Test]
+        public void SpeedUp_ExpiredBoost_IsNotOfferedAgainThisWave()
+        {
+            var row = new NeedRowData(NeedType.Food, 2, 6, NeedRowStatus.Bottleneck, 0f, true);
+
+            Assert.AreEqual(SpeedUpDisplay.Hidden, row.SpeedUp);
+            Assert.AreEqual(0, row.BoostSecondsLeft);
+        }
+
+        [Test]
+        public void Build_PassesBoostStatePerNeed()
+        {
+            var states = new Dictionary<NeedType, NeedState>
+            {
+                { NeedType.Rooms, NeedState.Bottleneck },
+                { NeedType.Drinks, NeedState.Bottleneck },
+                { NeedType.Food, NeedState.Recovering }
+            };
+
+            NeedsPanelData data = NeedsPanelPresenter.Build(1, ThreeNeeds(), NoServed, states,
+                need => need == NeedType.Drinks ? 5f : 0f,
+                need => need != NeedType.Rooms);
+
+            Assert.AreEqual(SpeedUpDisplay.Offer, data.Rows[0].SpeedUp);
+            Assert.AreEqual(SpeedUpDisplay.Running, data.Rows[1].SpeedUp);
+            Assert.AreEqual(SpeedUpDisplay.Hidden, data.Rows[2].SpeedUp);
+        }
     }
 }
