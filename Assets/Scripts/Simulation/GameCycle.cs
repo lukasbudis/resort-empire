@@ -27,6 +27,10 @@ namespace ResortEmpire
         private readonly Dictionary<string, int> areaUnlockWaves;
         private readonly Dictionary<string, AreaState> areaStates = new Dictionary<string, AreaState>();
         private readonly Dictionary<string, AreaOfferState> areaOfferStates = new Dictionary<string, AreaOfferState>();
+        private readonly List<string> purchasedBuildingOrder = new List<string>();
+
+        // Zhrnutie poslednej vlny z uloženej hry; po načítaní simulácia ešte nemá vlnu (SCRUM-181).
+        private WaveSummary restoredWaveSummary;
 
 
         private int nextWaveIndex;
@@ -38,6 +42,12 @@ namespace ResortEmpire
         public event Action<GameState> GameStateChanged;
         public event Action<int> WaveCompleted;
         public event Action<string> AreaUnlocked;
+
+        // Po úplnom dokončení vlny vrátane sprístupnenia oblastí; vtedy sa hra ukladá (SCRUM-181).
+        public event Action<int> WaveCompletionFinished;
+
+        // Oblasti kúpené počas hry v poradí nákupu (bez počiatočných budov).
+        public IReadOnlyList<string> PurchasedBuildingOrder => purchasedBuildingOrder;
 
         // FR-27: mapa ukazuje pocet miest pri budove. Vola sa po vylepseni aj po kupe budovy
         // s id budovy a novou kapacitou; neuspesny pokus ju nevyvola.
@@ -109,10 +119,16 @@ namespace ResortEmpire
 
         public BuildingUpgradeSuggestion GetUpgradeSuggestion()
         {
-            if (CurrentState != GameState.AwaitingWave || simulation.CurrentWave == null)
+            if (CurrentState != GameState.AwaitingWave)
                 return null;
 
-            var need = simulation.GetWaveSummary().NeedsImprovement;
+            WaveSummary summary = simulation.CurrentWave != null
+                ? simulation.GetWaveSummary()
+                : restoredWaveSummary;
+            if (summary == null)
+                return null;
+
+            var need = summary.NeedsImprovement;
             if (!need.HasValue)
                 return null;
 
@@ -168,6 +184,7 @@ namespace ResortEmpire
                 demand[need] = GetDemand(wave.needs, need);
 
             simulation.StartWave(demand, availableNeeds, waveTimer);
+            restoredWaveSummary = null;
 
             ActiveWaveId = wave.wave_id;
             nextWaveIndex++;
@@ -236,6 +253,8 @@ namespace ResortEmpire
                     AreaUnlocked?.Invoke(buildingId);
                 }
             }
+
+            WaveCompletionFinished?.Invoke(completedWaveId);
         }
 
         private void SetGameState(GameState newState)
@@ -261,6 +280,7 @@ namespace ResortEmpire
             availableBuildingIds.Add(buildingId);
             areaStates[buildingId] = AreaState.Purchased;
             areaOfferStates[buildingId] = AreaOfferState.None;
+            purchasedBuildingOrder.Add(buildingId);
 
             if (TryGetBuildingSeats(buildingId, out _, out int capacity))
                 BuildingCapacityChanged?.Invoke(buildingId, capacity);
@@ -371,6 +391,36 @@ namespace ResortEmpire
             if (GetAreaState(buildingId) == AreaState.Unlocked)
                 areaOfferStates[buildingId] = AreaOfferState.Closed;
         }
+        // Načítanie uloženej hry (SCRUM-181): sprístupní zamknutú oblasť s uloženým stavom
+        // ponuky, bez udalosti AreaUnlocked. Kúpu potom obnoví TryAddPurchasedBuilding.
+        public bool RestoreUnlockedArea(string buildingId, AreaOfferState offerState)
+        {
+            if (CurrentState != GameState.AwaitingWave || nextWaveIndex != 0 ||
+                GetAreaState(buildingId) != AreaState.Locked)
+                return false;
+
+            areaStates[buildingId] = AreaState.Unlocked;
+            areaOfferStates[buildingId] = offerState;
+            return true;
+        }
+
+        // Načítanie uloženej hry (SCRUM-181): nastaví počet odohraných vĺn a zhrnutie poslednej
+        // vlny pre návrh na S5. Len raz, na novom cykle pred prvou vlnou.
+        public bool RestoreWaveProgress(int completedWaves, WaveSummary lastWaveSummary)
+        {
+            if (CurrentState != GameState.AwaitingWave || nextWaveIndex != 0 ||
+                completedWaves < 0 || completedWaves > waves.Length)
+                return false;
+
+            nextWaveIndex = completedWaves;
+            restoredWaveSummary = completedWaves > 0 ? lastWaveSummary : null;
+
+            if (nextWaveIndex >= waves.Length)
+                SetGameState(GameState.AllWavesCompleted);
+
+            return true;
+        }
+
         public bool UnlockAreaDebug(string buildingId)
         {
             if (GetAreaState(buildingId) != AreaState.Locked)
