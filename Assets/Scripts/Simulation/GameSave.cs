@@ -86,6 +86,9 @@ namespace ResortEmpire
         public const int CurrentVersion = 1;
         public const string FileName = "resort_empire_save.json";
 
+        // Dočasný súbor zápisu. Po prerušenom zápise môže byť jedinou úplnou kópiou stavu.
+        public const string TemporarySuffix = ".tmp";
+
         // V Editore môžu testy presmerovať ukladanie mimo skutočnej uloženej hry vývojára.
         // Premenná procesu prežije reload domény pri vstupe do Play Mode, statické pole nie.
         public const string SaveDirectoryVariable = "RESORT_EMPIRE_SAVE_DIR";
@@ -98,6 +101,9 @@ namespace ResortEmpire
         // Mimo Play Mode volajú SimulationRunner.Awake len testy cez reflexiu a čakajú novú hru;
         // uloženú hru si načítajú len testy ukladania, ktoré to zapnú.
         public static bool LoadOutsidePlayMode { get; set; }
+
+        // Testy: správa sa ako platforma, na ktorej File.Replace nie je podporovaný.
+        public static bool SimulateMissingFileReplace { get; set; }
 #endif
 
         // Načítať uloženú hru pri štarte runnera? V hre (aj v Play Mode Editora) vždy.
@@ -128,17 +134,21 @@ namespace ResortEmpire
 
         public static string SavePath => Path.Combine(SaveDirectory, FileName);
 
+        public static string TemporaryPath => SavePath + TemporarySuffix;
+
         public static bool Exists() => File.Exists(SavePath);
 
         // Zapíše najprv dočasný súbor a potom ním nahradí pôvodný, aby pád počas zápisu
         // nenechal rozpísaný JSON. Chyba zápisu hru nezhodí, len sa zaloguje.
+        // V každom okamihu zápisu je na disku aspoň jedna úplná kópia: pôvodný súbor, alebo
+        // dočasný súbor s novým stavom, z ktorého sa hra vie obnoviť (TryReadInterruptedWrite).
         public static bool Write(GameSaveData data)
         {
             if (data == null)
                 throw new ArgumentNullException(nameof(data));
 
             string path = SavePath;
-            string temporaryPath = path + ".tmp";
+            string temporaryPath = path + TemporarySuffix;
 
             try
             {
@@ -149,6 +159,10 @@ namespace ResortEmpire
                 {
                     try
                     {
+#if UNITY_EDITOR
+                        if (SimulateMissingFileReplace)
+                            throw new PlatformNotSupportedException();
+#endif
                         File.Replace(temporaryPath, path, null);
                     }
                     catch (Exception replaceException) when (
@@ -156,9 +170,11 @@ namespace ResortEmpire
                         replaceException is IOException ||
                         replaceException is UnauthorizedAccessException)
                     {
-                        // Záloha pre platformy bez atómového File.Replace.
-                        File.Delete(path);
-                        File.Move(temporaryPath, path);
+                        // Záloha pre platformy bez atómového File.Replace. Pôvodný súbor sa
+                        // nemaže, len prepíše, a dočasný súbor ostáva, kým prepis neskončí:
+                        // po prerušení uprostred je úplný stav v dočasnom súbore.
+                        File.Copy(temporaryPath, path, true);
+                        File.Delete(temporaryPath);
                     }
                 }
                 else
@@ -177,10 +193,14 @@ namespace ResortEmpire
 
         // Vráti null, keď súbor chýba alebo sa nedá prečítať či rozparsovať. Obsah neoveruje,
         // na to slúži GameSaveValidator.
-        public static GameSaveData TryRead()
-        {
-            string path = SavePath;
+        public static GameSaveData TryRead() => TryReadFile(SavePath);
 
+        // Stav z dočasného súboru, ktorý ostal po prerušenom zápise. Použije sa len vtedy,
+        // keď hlavný súbor chýba alebo je neplatný.
+        public static GameSaveData TryReadInterruptedWrite() => TryReadFile(TemporaryPath);
+
+        private static GameSaveData TryReadFile(string path)
+        {
             if (!File.Exists(path))
                 return null;
 
@@ -217,8 +237,8 @@ namespace ResortEmpire
                 if (File.Exists(path))
                     File.Delete(path);
 
-                if (File.Exists(path + ".tmp"))
-                    File.Delete(path + ".tmp");
+                if (File.Exists(path + TemporarySuffix))
+                    File.Delete(path + TemporarySuffix);
             }
             catch (Exception exception)
             {

@@ -712,16 +712,25 @@ namespace ResortEmpire
         private GameSaveData LoadValidSave()
         {
             GameSaveData save = GameSaveStore.TryRead();
-            if (save == null)
-                return null;
+            string error = null;
 
-            if (!GameSaveValidator.TryValidate(save, config, initiallyAvailableBuildingIds, out string error))
+            if (save != null && GameSaveValidator.TryValidate(save, config, initiallyAvailableBuildingIds, out error))
+                return save;
+
+            // Hlavný súbor chýba alebo je neplatný. Po prerušenom zápise môže byť úplný stav
+            // ešte v dočasnom súbore.
+            GameSaveData interrupted = GameSaveStore.TryReadInterruptedWrite();
+            if (interrupted != null &&
+                GameSaveValidator.TryValidate(interrupted, config, initiallyAvailableBuildingIds, out _))
             {
-                Debug.LogWarning($"Uložená hra je neplatná ({error}), začína sa nová hra.", this);
-                return null;
+                Debug.LogWarning("Uložená hra sa obnovila z dočasného súboru po prerušenom zápise.", this);
+                return interrupted;
             }
 
-            return save;
+            if (save != null)
+                Debug.LogWarning($"Uložená hra je neplatná ({error}), začína sa nová hra.", this);
+
+            return null;
         }
 
         // Obnoví stav rovnakými cestami ako pri hraní: sprístupnenie a kúpa oblastí, vylepšenia,

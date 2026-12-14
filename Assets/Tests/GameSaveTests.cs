@@ -383,6 +383,67 @@ namespace ResortEmpire
             Assert.AreEqual(AreaOfferState.Open, second.GetAreaOfferState("Pool"));
         }
 
+        // A write interrupted on a platform without File.Replace leaves the newest complete state
+        // only in the temporary file: the main file is missing (old fallback) or half written
+        // (copy in progress). The game goes on from the temporary file instead of starting anew.
+        [TestCase("missing")]
+        [TestCase("truncated")]
+        [TestCase("invalid")]
+        public void InterruptedWriteIsRecoveredFromTheTemporaryFile(string mainFile)
+        {
+            string json = CreateSaveAfterWaveOne();
+            File.WriteAllText(GameSaveStore.TemporaryPath, json);
+            if (mainFile == "truncated")
+                File.WriteAllText(GameSaveStore.SavePath, json.Substring(0, json.Length / 2));
+            else if (mainFile == "invalid")
+                File.WriteAllText(GameSaveStore.SavePath, Damage(json, "wrong version"));
+
+            SimulationRunner runner = CreateRunner();
+
+            Assert.AreEqual(1, LastWaveId(runner), "The game did not go on from the temporary file.");
+            Assert.AreEqual(2, runner.GetNextWaveForecast().WaveId);
+        }
+
+        // A leftover temporary file never replaces a valid save, and a damaged one starts a new game.
+        [Test]
+        public void LeftoverTemporaryFileDoesNotReplaceAValidSave()
+        {
+            string json = CreateSaveAfterWaveOne();
+            File.WriteAllText(GameSaveStore.SavePath, json);
+            File.WriteAllText(GameSaveStore.TemporaryPath, Damage(json, "garbage"));
+
+            Assert.AreEqual(1, LastWaveId(CreateRunner()));
+
+            DestroyAll();
+            GameSaveStore.ResetForNewGame();
+            File.WriteAllText(GameSaveStore.TemporaryPath, Damage(json, "truncated"));
+
+            AssertNewGame(CreateRunner());
+        }
+
+        // The fallback for a platform without File.Replace writes the new state over the old file
+        // and cleans up after itself.
+        [Test]
+        public void WriteWithoutFileReplaceStoresTheNewStateAndLeavesNoTemporaryFile()
+        {
+            GameSaveData data = JsonUtility.FromJson<GameSaveData>(CreateSaveAfterWaveOne());
+            Assert.IsTrue(GameSaveStore.Write(data));
+            data.coins += 123;
+
+            GameSaveStore.SimulateMissingFileReplace = true;
+            try
+            {
+                Assert.IsTrue(GameSaveStore.Write(data));
+            }
+            finally
+            {
+                GameSaveStore.SimulateMissingFileReplace = false;
+            }
+
+            Assert.AreEqual(data.coins, GameSaveStore.TryRead().coins);
+            Assert.IsFalse(File.Exists(GameSaveStore.TemporaryPath), "The temporary file stayed after the write.");
+        }
+
         // ---- helpers ----
 
         private string CreateSaveAfterWaveOne()
