@@ -22,7 +22,6 @@ public sealed class HintOverlay : MonoBehaviour
 
     private SimulationRunner runner;
     private UpgradeSuggestionScreen upgradeScreen;
-    private AreaPurchaseScreenView areaScreen;
     private WorkerAllocationScreen workerScreen;
 
     private FirstPlayHints hints;
@@ -31,7 +30,6 @@ public sealed class HintOverlay : MonoBehaviour
     private float hideAt;
     private bool ready;
     private bool upgradeVisible;
-    private bool areaVisible;
     private bool workerVisible;
 
     public FirstPlayHint CurrentHint => hints?.Current ?? FirstPlayHint.None;
@@ -76,7 +74,6 @@ public sealed class HintOverlay : MonoBehaviour
         }
 
         upgradeScreen = FindFirstObjectByType<UpgradeSuggestionScreen>(FindObjectsInactive.Include);
-        areaScreen = FindFirstObjectByType<AreaPurchaseScreenView>(FindObjectsInactive.Include);
         workerScreen = FindFirstObjectByType<WorkerAllocationScreen>(FindObjectsInactive.Include);
 
         BuildUi();
@@ -123,12 +120,8 @@ public sealed class HintOverlay : MonoBehaviour
             hints.OnUpgradeScreenVisibilityChanged(upgradeNow);
         }
 
-        bool areaNow = areaScreen != null && areaScreen.IsOpen;
-        if (areaNow != areaVisible)
-        {
-            areaVisible = areaNow;
-            hints.OnAreaScreenVisibilityChanged(areaNow);
-        }
+        // Ponuka oblasti (S9) nápovedu nedostáva: karta sama hovorí, čo oblasť pridá, a nápoveda
+        // by pri pomere 16:9 prekrývala jej nadpis.
 
         bool workerNow = workerScreen != null && workerScreen.IsOpen;
         if (workerNow != workerVisible)
