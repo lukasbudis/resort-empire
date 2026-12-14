@@ -72,6 +72,11 @@ public static class UtilConfig
             config.energy_settings = new EnergySettingsConfig();
         config.energy_settings.Validate();
 
+        // Sekcia je voliteľná: bez nej platia predvolené hodnoty z HintSettingsConfig.
+        if (config.hint_settings == null)
+            config.hint_settings = new HintSettingsConfig();
+        config.hint_settings.Validate();
+
         if (config.buildings != null)
         {
             foreach (var building in config.buildings)
@@ -122,6 +127,29 @@ public static class UtilConfig
             return fastModeData.energy_settings.boost_duration;
         }
         return data.energy_settings.boost_duration;
+    }
+
+    // NFR-09: sekundy simulácie od prvého bottlenecku po nápovedu, ak hráč nepresunie Worker-a.
+    public static float getBottleneckHintDelay()
+    {
+        if (data == null || data.hint_settings == null) { // Data musia byt nacitane aj pri fastMode
+            return -1f;
+        }
+        if (fastMode && fastModeData != null && fastModeData.hint_settings != null &&
+            fastModeData.hint_settings.bottleneck_hint_delay > 0f)
+        {
+            return fastModeData.hint_settings.bottleneck_hint_delay;
+        }
+        return data.hint_settings.bottleneck_hint_delay;
+    }
+
+    // NFR-09: sekundy reálneho času, počas ktorých je nápoveda na obrazovke (aj vo fast mode).
+    public static float getHintDuration()
+    {
+        if (data == null || data.hint_settings == null) {
+            return -1f;
+        }
+        return data.hint_settings.hint_duration;
     }
 
     // FR-40: zisk Energy za vlnu podľa ratingu; rating bez záznamu v configu dá 0.

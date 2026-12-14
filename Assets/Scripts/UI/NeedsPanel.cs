@@ -21,7 +21,8 @@ public class NeedsPanel : MonoBehaviour
     [SerializeField] private SimulationRunner runner;
     [SerializeField] private GameObject content;
     [SerializeField] private TMP_Text headerText;
-    [SerializeField] private string headerFormat = "WAVE {0} IN PROGRESS";
+    [SerializeField] private string headerFormat = NeedsPanelPresenter.InProgressHeaderFormat;
+    [SerializeField] private string allGuestsArrivedFormat = NeedsPanelPresenter.AllGuestsArrivedHeaderFormat;
 
     // FR-37: tapping a need opens S3 for the building that serves it.
     [SerializeField] private WorkerAllocationScreen allocationScreen;
@@ -41,6 +42,46 @@ public class NeedsPanel : MonoBehaviour
     };
 
     private bool dirty;
+
+    // Skrytý panel beží ďalej, len ho nie je vidno a neberie ťuknutia, takže je vidno ostrov
+    // a HUD. O skrytí rozhoduje WavePanelCompactView (šípka vpravo hore).
+    private CanvasGroup contentGroup;
+
+    public bool IsHidden { get; private set; }
+
+    public TMP_FontAsset Font => headerText != null ? headerText.font : null;
+
+    public Sprite GetIcon(NeedType need)
+    {
+        foreach (NeedVisual visual in visuals)
+        {
+            if (visual != null && visual.need == need)
+                return visual.icon;
+        }
+
+        return null;
+    }
+
+    // To isté ako ťuknutie na riadok needu: otvorí S3 pre jeho budovu.
+    public void OpenAllocation(NeedType need) => OnNeedTapped(need);
+
+    public void SetHidden(bool hidden)
+    {
+        IsHidden = hidden;
+
+        if (content == null)
+            return;
+
+        if (contentGroup == null && !content.TryGetComponent(out contentGroup))
+            contentGroup = content.AddComponent<CanvasGroup>();
+
+        contentGroup.alpha = hidden ? 0f : 1f;
+        contentGroup.interactable = !hidden;
+        contentGroup.blocksRaycasts = !hidden;
+
+        if (hidden && energyPopup != null)
+            energyPopup.Hide();
+    }
 
     // Testovací náhľad Speed Up (ContextMenu): mení len vzhľad riadku s needom previewNeed,
     // nikdy nespustí boost ani nezmení Energy.
@@ -212,7 +253,8 @@ public class NeedsPanel : MonoBehaviour
             return;
 
         if (headerText != null)
-            headerText.SetText(string.Format(headerFormat, data.WaveId));
+            headerText.SetText(NeedsPanelPresenter.FormatHeader(data.WaveId, runner.AllGuestsArrived,
+                headerFormat, allGuestsArrivedFormat));
 
         int speedUpCost = UtilConfig.getSpeedUpCost();
 

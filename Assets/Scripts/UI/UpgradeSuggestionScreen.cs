@@ -25,6 +25,11 @@ public class UpgradeSuggestionScreen : MonoBehaviour
     [SerializeField] private TMP_Text resortValueText;
     [SerializeField] private string resortValueFormat = "+{0} Resort Value";
 
+    [Tooltip("SCRUM-183: when Coins are short, the description line shows how many are missing.")]
+    [SerializeField] private TMP_Text descriptionText;
+    [SerializeField] private string missingCoinsFormat = MissingCoinsText.DefaultFormat;
+    [SerializeField] private Color missingCoinsColor = new(0.86f, 0.15f, 0.15f);
+
     [Header("Buttons")]
     [SerializeField] private Button upgradeNowButton;
     [SerializeField] private Button laterButton;
@@ -33,6 +38,8 @@ public class UpgradeSuggestionScreen : MonoBehaviour
     [SerializeField] private BuildingVisual[] visuals;
 
     private BuildingUpgradeSuggestion suggestion;
+    private string descriptionDefaultText;
+    private Color descriptionDefaultColor;
 
     public event Action Closed;
     public bool IsOpen => suggestion != null;
@@ -44,6 +51,12 @@ public class UpgradeSuggestionScreen : MonoBehaviour
     {
         if (runner == null)
             runner = FindFirstObjectByType<SimulationRunner>();
+
+        if (descriptionText != null)
+        {
+            descriptionDefaultText = descriptionText.text;
+            descriptionDefaultColor = descriptionText.color;
+        }
 
         if (content != null && !IsOpen)
             content.SetActive(false);
@@ -213,6 +226,15 @@ public class UpgradeSuggestionScreen : MonoBehaviour
 
         if (upgradeNowButton != null)
             upgradeNowButton.interactable = data.CanConfirm;
+
+        if (descriptionText != null)
+        {
+            bool missing = data.MissingCoins > 0;
+            descriptionText.SetText(missing
+                ? MissingCoinsText.Format(data.MissingCoins, missingCoinsFormat)
+                : descriptionDefaultText);
+            descriptionText.color = missing ? missingCoinsColor : descriptionDefaultColor;
+        }
     }
 
     private BuildingVisual FindVisual(string buildingId)

@@ -30,5 +30,9 @@
 
     "energy_settings": {
         "boost_duration": 1.5
+    },
+
+    "hint_settings": {
+        "bottleneck_hint_delay": 1.0
     }
 }

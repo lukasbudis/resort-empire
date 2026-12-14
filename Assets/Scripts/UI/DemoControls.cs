@@ -9,6 +9,8 @@ using UnityEngine.InputSystem;
 //   P   pause or resume the running wave (the same pause as when the app goes to background)
 //   K   play the running wave to its end at once
 //   J   jump to the end of wave 3: S4 opens and the game goes on with S5 and the Pool offer
+//   Shift+N  new game from wave 1; it deletes the saved game, so a demo does not start where
+//            the rehearsal ended
 //   F1  show or hide this list in the corner of the screen
 public sealed class DemoControls : MonoBehaviour
 {
@@ -19,6 +21,7 @@ public sealed class DemoControls : MonoBehaviour
         "P  pause / resume\n" +
         "K  finish the wave\n" +
         $"J  jump to the end of wave {JumpWaveId}\n" +
+        "Shift+N  new game (deletes the save)\n" +
         "F1 hide";
 
     private SimulationRunner runner;
@@ -62,13 +65,20 @@ public sealed class DemoControls : MonoBehaviour
 
     public bool JumpToPoolOffer() => Runner != null && Runner.SkipToEndOfWaveForDemo(JumpWaveId);
 
+    // The same restart as New Game on the end screen, at any moment of the game.
+    public void StartNewGame() => PrototypeEndScreenView.RestartFromZero();
+
     private void Update()
     {
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
             return;
 
-        if (keyboard.pKey.wasPressedThisFrame)
+        bool shift = keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed;
+
+        if (shift && keyboard.nKey.wasPressedThisFrame)
+            StartNewGame();
+        else if (keyboard.pKey.wasPressedThisFrame)
             TogglePause();
         else if (keyboard.kKey.wasPressedThisFrame)
             FinishWave();
@@ -100,8 +110,8 @@ public sealed class DemoControls : MonoBehaviour
             helpStyle ??= new GUIStyle(GUI.skin.box) { alignment = TextAnchor.UpperLeft };
             helpStyle.fontSize = Mathf.Max(11, Screen.height / 36);
 
-            float width = helpStyle.fontSize * 16f;
-            float height = helpStyle.fontSize * 5.6f;
+            float width = helpStyle.fontSize * 20f;
+            float height = helpStyle.fontSize * 6.9f;
             GUI.Box(new Rect(8f, Screen.height - height - 8f, width, height), Help, helpStyle);
         }
     }

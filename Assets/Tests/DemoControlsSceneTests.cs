@@ -109,6 +109,46 @@ public class DemoControlsSceneTests
         StringAssert.Contains("WAVE 1", Field<TMP_Text>(s4, "titleText").text);
     }
 
+    // Shift+N: a new game at any moment. The saved game is deleted with it, so the next start
+    // of the game (here a reload of the scene) is wave 1 again and not the old progress.
+    [UnityTest]
+    public IEnumerator NewGameShortcutStartsFromWaveOneAndDeletesTheSave()
+    {
+        Assert.IsTrue(Call<bool>("JumpToPoolOffer"));
+        yield return null;
+        Field<Button>(Screen("WaveCompleteScreenView"), "claimButton").onClick.Invoke();
+        yield return null;
+        Assert.AreEqual(4, runner.GetNextWaveForecast().WaveId);
+        Assert.Greater(ResourceValues.getCoins(), UtilConfig.getCoins());
+
+        for (int start = 0; start < 2; start++)
+        {
+            SimulationRunner oldRunner = runner;
+            if (start == 0)
+                demo.GetType().GetMethod("StartNewGame").Invoke(demo, null);
+            else
+                EditorSceneManager.LoadSceneInPlayMode(ScenePath, new LoadSceneParameters(LoadSceneMode.Single));
+
+            for (int frame = 0; frame < 120 && oldRunner != null; frame++)
+                yield return null;
+            Assert.IsTrue(oldRunner == null, "The scene was not loaded again.");
+            yield return null;
+
+            roots = SceneManager.GetSceneByPath(ScenePath).GetRootGameObjects();
+            runner = roots.SelectMany(root => root.GetComponentsInChildren<SimulationRunner>()).Single();
+            Assert.AreEqual(GameState.AwaitingWave, runner.CurrentState);
+            Assert.AreEqual(1, runner.GetNextWaveForecast().WaveId, $"Start {start}: the old progress is back.");
+            Assert.AreEqual(UtilConfig.getCoins(), ResourceValues.getCoins());
+            Assert.IsNull(runner.LastWaveResult);
+            Assert.AreEqual(AreaState.Locked, runner.GetAreaState("Pool"));
+        }
+
+        // The shortcuts go on working with the runner of the new scene.
+        runner.StartNextWave();
+        Assert.IsTrue(Call<bool>("FinishWave"));
+        Assert.AreEqual(1, runner.LastWaveResult.WaveId);
+    }
+
     private T Call<T>(string method) => (T)demo.GetType().GetMethod(method).Invoke(demo, null);
 
     private MonoBehaviour Screen(string typeName) => roots
