@@ -9,6 +9,7 @@ public class SaveIsolationTests
 {
     private string ownDirectory;
     private string previousBackup;
+    private string ownVariable;
     private string foreignDirectory;
 
     [SetUp]
@@ -16,6 +17,7 @@ public class SaveIsolationTests
     {
         ownDirectory = Environment.GetEnvironmentVariable(GameSaveStore.SaveDirectoryVariable);
         previousBackup = Environment.GetEnvironmentVariable(TestSaveDirectory.PreviousDirectoryVariable);
+        ownVariable = Environment.GetEnvironmentVariable(TestSaveDirectory.OwnDirectoryVariable);
         Assert.IsTrue(TestSaveDirectory.IsOwnDirectory(ownDirectory), $"The run saves to '{ownDirectory}'.");
     }
 
@@ -24,6 +26,7 @@ public class SaveIsolationTests
     {
         Environment.SetEnvironmentVariable(GameSaveStore.SaveDirectoryVariable, ownDirectory);
         Environment.SetEnvironmentVariable(TestSaveDirectory.PreviousDirectoryVariable, previousBackup);
+        Environment.SetEnvironmentVariable(TestSaveDirectory.OwnDirectoryVariable, ownVariable);
         Directory.CreateDirectory(ownDirectory);
         if (foreignDirectory != null && Directory.Exists(foreignDirectory))
             Directory.Delete(foreignDirectory, true);
@@ -31,8 +34,11 @@ public class SaveIsolationTests
     }
 
     // "Backup_ResortEmpireTestSaves_..." has the prefix inside its name, not at its start.
+    // "ResortEmpireTestSaves_..." looks exactly like a directory of a test run, but this run
+    // did not create it.
     [TestCase("SomebodyElsesSaves_")]
     [TestCase("Backup_ResortEmpireTestSaves_")]
+    [TestCase("ResortEmpireTestSaves_")]
     public void DirectorySetBeforeTheRunIsNeitherUsedNorDeletedAndComesBack(string name)
     {
         foreignDirectory = Path.Combine(Path.GetTempPath(), name + Guid.NewGuid().ToString("N"));
@@ -60,16 +66,19 @@ public class SaveIsolationTests
         Assert.AreEqual("somebody else's game", File.ReadAllText(foreignSave));
         Assert.AreEqual(foreignDirectory, Environment.GetEnvironmentVariable(GameSaveStore.SaveDirectoryVariable));
         Assert.IsNull(Environment.GetEnvironmentVariable(TestSaveDirectory.PreviousDirectoryVariable));
+        Assert.IsNull(Environment.GetEnvironmentVariable(TestSaveDirectory.OwnDirectoryVariable));
     }
 
     [Test]
     public void OwnDirectoryIsOnlyADirectoryInTempWhoseNameStartsWithThePrefix()
     {
         string temp = Path.GetTempPath();
-        string own = TestSaveDirectory.DirectoryPrefix + "abc";
+        string own = Path.GetFileName(ownDirectory);
+        string sameShape = TestSaveDirectory.DirectoryPrefix + "abc";
 
-        Assert.IsTrue(TestSaveDirectory.IsOwnDirectory(Path.Combine(temp, own)));
-        Assert.IsTrue(TestSaveDirectory.IsOwnDirectory(Path.Combine(temp, own) + Path.DirectorySeparatorChar));
+        Assert.IsTrue(TestSaveDirectory.IsOwnDirectory(ownDirectory));
+        Assert.IsTrue(TestSaveDirectory.IsOwnDirectory(ownDirectory + Path.DirectorySeparatorChar));
+        Assert.IsFalse(TestSaveDirectory.IsOwnDirectory(Path.Combine(temp, sameShape)), "A directory of the same shape is not ours.");
         Assert.IsFalse(TestSaveDirectory.IsOwnDirectory(Path.Combine(temp, "x" + own)));
         Assert.IsFalse(TestSaveDirectory.IsOwnDirectory(Path.Combine(temp, own, "saves")));
         Assert.IsFalse(TestSaveDirectory.IsOwnDirectory(Path.Combine(temp, "other", own)));

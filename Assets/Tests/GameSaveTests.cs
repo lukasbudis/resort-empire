@@ -402,6 +402,24 @@ namespace ResortEmpire
 
             Assert.AreEqual(1, LastWaveId(runner), "The game did not go on from the temporary file.");
             Assert.AreEqual(2, runner.GetNextWaveForecast().WaveId);
+
+            // The recovered state is the main file again, so the next write, which starts by
+            // overwriting the temporary file, cannot destroy the only valid copy.
+            Assert.IsFalse(File.Exists(GameSaveStore.TemporaryPath), "The temporary file is still the only copy.");
+            Assert.AreEqual(1, GameSaveStore.TryRead()?.completedWaves);
+        }
+
+        [Test]
+        public void RecoveredTemporaryFileBecomesTheMainFile()
+        {
+            string json = CreateSaveAfterWaveOne();
+            File.WriteAllText(GameSaveStore.TemporaryPath, json);
+            File.WriteAllText(GameSaveStore.SavePath, json.Substring(0, json.Length / 2));
+
+            Assert.IsTrue(GameSaveStore.PromoteInterruptedWrite());
+
+            Assert.AreEqual(json, File.ReadAllText(GameSaveStore.SavePath));
+            Assert.IsFalse(File.Exists(GameSaveStore.TemporaryPath));
         }
 
         // A leftover temporary file never replaces a valid save, and a damaged one starts a new game.

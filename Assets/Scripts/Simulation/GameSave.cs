@@ -199,6 +199,24 @@ namespace ResortEmpire
         // keď hlavný súbor chýba alebo je neplatný.
         public static GameSaveData TryReadInterruptedWrite() => TryReadFile(TemporaryPath);
 
+        // Po obnove z dočasného súboru z neho hneď spraví hlavný súbor. Ďalší zápis dočasný
+        // súbor prepisuje, takže bez toho by jeho prerušenie zničilo jedinú platnú kópiu.
+        // Dočasný súbor sa zmaže až po dokončení kópie.
+        public static bool PromoteInterruptedWrite()
+        {
+            try
+            {
+                File.Copy(TemporaryPath, SavePath, true);
+                File.Delete(TemporaryPath);
+                return true;
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"Obnovenú hru sa nepodarilo zapísať do '{SavePath}': {exception.Message}");
+                return false;
+            }
+        }
+
         private static GameSaveData TryReadFile(string path)
         {
             if (!File.Exists(path))

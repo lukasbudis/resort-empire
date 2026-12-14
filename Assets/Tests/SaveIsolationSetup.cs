@@ -35,6 +35,10 @@ public static class TestSaveDirectory
     // lebo statické pole neprežije reload domény.
     public const string PreviousDirectoryVariable = "RESORT_EMPIRE_SAVE_DIR_BEFORE_TESTS";
 
+    // Priečinok, ktorý si tento beh testov vytvoril sám. Cudzí priečinok s rovnakou predponou
+    // v mene sa za vlastný nepovažuje.
+    public const string OwnDirectoryVariable = "RESORT_EMPIRE_TEST_SAVE_DIR";
+
     // Testy ukladajú vždy do vlastného dočasného priečinka. Priečinok, ktorý už v premennej
     // nastavil niekto iný, neprevezmú, nič v ňom nezmažú a po behu ho do premennej vrátia.
     public static string Ensure()
@@ -47,6 +51,7 @@ public static class TestSaveDirectory
                 Environment.SetEnvironmentVariable(PreviousDirectoryVariable, directory);
 
             directory = Path.Combine(Path.GetTempPath(), DirectoryPrefix + Guid.NewGuid().ToString("N"));
+            Environment.SetEnvironmentVariable(OwnDirectoryVariable, directory);
             Environment.SetEnvironmentVariable(GameSaveStore.SaveDirectoryVariable, directory);
         }
 
@@ -69,21 +74,27 @@ public static class TestSaveDirectory
         }
 
         Environment.SetEnvironmentVariable(PreviousDirectoryVariable, null);
+        Environment.SetEnvironmentVariable(OwnDirectoryVariable, null);
     }
 
-    // Vlastný je len priečinok priamo v dočasnom priečinku systému, ktorého meno sa začína
-    // našou predponou. Zhoda kdekoľvek inde v ceste nestačí.
+    // Vlastný je len priečinok, ktorý si tento beh vytvoril (OwnDirectoryVariable). Navyše musí
+    // ležať priamo v dočasnom priečinku systému a jeho meno sa musí začínať našou predponou;
+    // zhoda kdekoľvek inde v ceste nestačí.
     public static bool IsOwnDirectory(string directory)
     {
-        if (string.IsNullOrEmpty(directory))
+        string created = Environment.GetEnvironmentVariable(OwnDirectoryVariable);
+
+        if (string.IsNullOrEmpty(directory) || string.IsNullOrEmpty(created))
             return false;
 
         try
         {
             string full = Path.GetFullPath(directory).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+            string own = Path.GetFullPath(created).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
             string temp = Path.GetFullPath(Path.GetTempPath()).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
 
-            return Path.GetFileName(full).StartsWith(DirectoryPrefix, StringComparison.Ordinal) &&
+            return string.Equals(full, own, StringComparison.OrdinalIgnoreCase) &&
+                Path.GetFileName(full).StartsWith(DirectoryPrefix, StringComparison.Ordinal) &&
                 string.Equals(Path.GetDirectoryName(full), temp, StringComparison.OrdinalIgnoreCase);
         }
         catch (Exception exception) when (exception is ArgumentException || exception is NotSupportedException ||

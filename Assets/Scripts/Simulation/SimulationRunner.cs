@@ -724,6 +724,7 @@ namespace ResortEmpire
                 GameSaveValidator.TryValidate(interrupted, config, initiallyAvailableBuildingIds, out _))
             {
                 Debug.LogWarning("Uložená hra sa obnovila z dočasného súboru po prerušenom zápise.", this);
+                GameSaveStore.PromoteInterruptedWrite();
                 return interrupted;
             }
 
