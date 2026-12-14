@@ -27,6 +27,7 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
 
     private string buildingId;
     public event Action Closed;
+    public event Action<string> Opened;
     public bool IsOpen => !string.IsNullOrEmpty(buildingId);
 
     private void Awake()
@@ -70,6 +71,7 @@ public sealed class AreaPurchaseScreenView : MonoBehaviour
         runner.OpenAreaOffer(buildingId);
         Refresh();
         content.SetActive(true);
+        Opened?.Invoke(areaBuildingId);
     }
 
     private void Refresh()

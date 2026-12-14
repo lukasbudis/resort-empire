@@ -223,6 +223,7 @@ public class MainConfig
     public BuildingsConfig[] buildings;
     public WorkerInitialState[] workers;
     public WaveSettingsConfig wave_settings;
+    public HintConfig hintConfig;
 
     public override string ToString()
     {
@@ -257,4 +258,23 @@ public class FastModeConfig
     public FastModeBuildings[] buildings;
     public FastModeWaveSettings wave_settings;
     public FastModeEnergySettings energy_settings;
+}
+
+[Serializable]
+public class HintConfig
+{
+    public float bottleneckDelaySeconds = 10f;
+    public float fastModeBottleneckDelaySeconds = 1f;
+
+    public void Validate()
+    {
+        ValidateDelay(bottleneckDelaySeconds, nameof(bottleneckDelaySeconds));
+        ValidateDelay(fastModeBottleneckDelaySeconds, nameof(fastModeBottleneckDelaySeconds));
+    }
+
+    private static void ValidateDelay(float value, string fieldName)
+    {
+        if (float.IsNaN(value) || float.IsInfinity(value) || value <= 0f)
+            throw new ArgumentOutOfRangeException(fieldName, "Hint delay must be greater than zero.");
+    }
 }
