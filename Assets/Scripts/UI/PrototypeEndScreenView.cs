@@ -62,6 +62,7 @@ public sealed class PrototypeEndScreenView : MonoBehaviour
             return;
         }
 
+        ContextualHintsController.ResetForNewGame();
         SceneManager.LoadScene(sceneIndex);
     }
 }

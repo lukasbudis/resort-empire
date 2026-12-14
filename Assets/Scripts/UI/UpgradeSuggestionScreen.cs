@@ -35,6 +35,7 @@ public class UpgradeSuggestionScreen : MonoBehaviour
     private BuildingUpgradeSuggestion suggestion;
 
     public event Action Closed;
+    public event Action UpgradeCompleted;
     public bool IsOpen => suggestion != null;
 
     // True when S5 was opened from the building menu on S1, not after the wave.
@@ -143,9 +144,14 @@ public class UpgradeSuggestionScreen : MonoBehaviour
             return;
 
         if (runner.TryUpgradeBuilding(suggestion.BuildingId))
+        {
+            UpgradeCompleted?.Invoke();
             Close();
+        }
         else
+        {
             Render();
+        }
     }
 
     private void OnCoinsChanged(int coins)

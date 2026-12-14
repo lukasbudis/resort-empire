@@ -120,5 +120,9 @@
     "unit_floor": 25.0,
     "wave_floor": 40.0,
     "ocean_view_satisfaction_weight": 1.5
-    }
+    },
+    "hintConfig": {
+    "bottleneckDelaySeconds": 10.0,
+    "fastModeBottleneckDelaySeconds": 1.0
+}
 }

@@ -77,6 +77,10 @@ public static class UtilConfig
             foreach (var building in config.buildings)
                 building?.Validate();
         }
+        if (config.hintConfig == null)
+            config.hintConfig = new HintConfig();
+
+        config.hintConfig.Validate();
 
         return config;
     }
@@ -645,5 +649,15 @@ public static class UtilConfig
     public static bool getFastMode()
     {
         return fastMode;
+    }
+
+    public static float getBottleneckHintDelaySeconds()
+    {
+        if (data?.hintConfig == null)
+            return UtilConfig.getFastMode() ? 1f : 10f;
+
+        return UtilConfig.getFastMode()
+            ? data.hintConfig.fastModeBottleneckDelaySeconds
+            : data.hintConfig.bottleneckDelaySeconds;
     }
 }
